@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Beeng's 만물창고" />
+
+<!-- 심플 시안 2 홈 화면 앱 아이콘: 화이트 배경 + 로열 블루 B + 우측 상단 메디컬 플러스(+) -->
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%23f8fafc'/%3E%3Ctext x='83' y='98' text-anchor='middle' dominant-baseline='central' font-family='-apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif' font-size='112' font-weight='900' fill='%231b64da'%3EB%3C/text%3E%3Cpath d='M132 42 V68 M119 55 H145' stroke='%231b64da' stroke-width='9' stroke-linecap='square'/%3E%3C/svg%3E" />
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f8fafc'/%3E%3Ctext x='29' y='35' text-anchor='middle' dominant-baseline='central' font-family='-apple-system, BlinkMacSystemFont, sans-serif' font-size='40' font-weight='900' fill='%231b64da'%3EB%3C/text%3E%3Cpath d='M47 14 V24 M42 19 H52' stroke='%231b64da' stroke-width='3.5' stroke-linecap='square'/%3E%3C/svg%3E" />
+
+<title>Beeng's 만물창고 (B-Lab)</title>
+<style>
+  :root {
+    --bg: #f4f6f8;
+    --card: #ffffff;
+    --border: #e5e8eb;
+    --text: #191f28;
+    --muted: #8b95a1;
+    --blue: #1b64da;
+    --blue-soft: #e8f3ff;
+    --navy: #0d1323;
+    --sidebar-bg: #1e2430;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: 122px;
+  }
+
+  /* 상단 네비게이션 바 */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: #ffffff;
+    border-bottom: 1px solid var(--border);
+    height: 50px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .menu-btn {
+    border: none;
+    background: transparent;
+    font-size: 20px;
+    color: #333d4b;
+    cursor: pointer;
+    padding: 4px;
+    line-height: 1;
+  }
+  .page-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--blue);
+  }
+  .unit-pill {
+    border: 1px solid var(--border);
+    background: #f9fafb;
+    border-radius: 14px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #4e5968;
+    cursor: pointer;
+  }
+
+  /* 좌측 다크 사이드바 드로어 */
+  .backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 90;
+  }
+  .backdrop.open { display: block; }
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: -265px;
+    width: 260px;
+    height: 100vh;
+    background: var(--sidebar-bg);
+    color: #ffffff;
+    z-index: 100;
+    transition: left 0.22s ease;
+    display: flex;
+    flex-direction: column;
+  }
+  .sidebar.open { left: 0; }
+  .sb-header {
+    padding: 26px 16px 20px;
+    text-align: center;
+    border-bottom: 1px solid #2d3545;
+  }
+  .sb-logo-wrap {
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 11px;
+    border-radius: 15px;
+    overflow: hidden;
+    background: #f8fafc;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  }
+  .sb-title { font-size: 16px; font-weight: 800; color: #ffffff; letter-spacing: -0.3px; }
+  .sb-sub { font-size: 12px; color: #60a5fa; margin-top: 3px; font-weight: 700; letter-spacing: 0.4px; }
+
+  .sb-menu { flex: 1; overflow-y: auto; padding: 6px 0; }
+  .sb-item {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: #e2e8f0;
+    padding: 14px 18px;
+    text-align: left;
+    font-size: 14.5px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    border-bottom: 1px solid #28303f;
+  }
+  .sb-item.active {
+    background: var(--blue);
+    color: #ffffff;
+    font-weight: 700;
+  }
+  .sb-divider { height: 10px; background: #151a23; }
+  .sb-footer {
+    padding: 12px 16px;
+    font-size: 11px;
+    color: #94a3b8;
+    border-top: 1px solid #2d3545;
+    text-align: center;
+  }
+
+  /* 메인 컨텐츠 영역 */
+  .container {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  /* 내부 모드 선택 스위치 */
+  .mode-switch-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .seg-box {
+    background: #e5e8eb;
+    border-radius: 10px;
+    padding: 3px;
+    display: flex;
+  }
+  .seg-box button {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 7px 4px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #4e5968;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .seg-box button.active {
+    background: #ffffff;
+    color: var(--blue);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+
+  /* 환자 정보 입력 행 */
+  .patient-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .row-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .row-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #4e5968;
+    white-space: nowrap;
+  }
+  .row-input {
+    border: none;
+    text-align: right;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--blue);
+    width: 100%;
+    outline: none;
+    background: transparent;
+  }
+  .row-input::placeholder { color: #b0b8c1; font-weight: 400; }
+
+  /* 평가 항목 카드 */
+  .item-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .item-name { font-size: 13px; font-weight: 700; color: #191f28; }
+  .item-unit { font-size: 11px; color: var(--muted); font-weight: 500; }
+  .item-pts { font-size: 12.5px; font-weight: 800; color: var(--blue); }
+
+  .chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .chip {
+    flex: 1 1 auto;
+    min-width: calc(33.33% - 5px);
+    border: 1px solid var(--border);
+    background: #f9fafb;
+    border-radius: 8px;
+    padding: 6.5px 5px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #4e5968;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.1s;
+  }
+  .chip.selected {
+    background: var(--blue-soft);
+    border-color: var(--blue);
+    color: var(--blue);
+    font-weight: 700;
+  }
+
+  /* 하단 고정 결과 & 중증도 판정 바 */
+  .bottom-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    border-top: 2px solid #22c55e;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+    z-index: 40;
+  }
+  .bottom-bar.low { border-top-color: #22c55e; background: #f7fdf9; }
+  .bottom-bar.mid { border-top-color: #f59e0b; background: #fffdf5; }
+  .bottom-bar.high { border-top-color: #ef4444; background: #fff7f7; }
+
+  .res-top {
+    max-width: 600px;
+    margin: 0 auto 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .res-nums { display: flex; align-items: baseline; gap: 10px; }
+  .res-score { font-size: 19px; font-weight: 900; color: #191f28; }
+  .res-mort { font-size: 14.5px; font-weight: 800; color: #dc2626; }
+  .risk-tag {
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 6px;
+    color: #fff;
+  }
+  .low .risk-tag { background: #16a34a; }
+  .mid .risk-tag { background: #d97706; }
+  .high .risk-tag { background: #dc2626; }
+
+  .res-btns {
+    max-width: 600px;
+    margin: 0 auto;
+    display: flex;
+    gap: 6px;
+  }
+  .res-btns button {
+    flex: 1;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-reset { background: #e5e8eb; color: #333d4b; flex: 0.55 !important; }
+  .btn-save { background: var(--navy); color: #ffffff; }
+  .btn-copy { background: var(--blue); color: #ffffff; }
+
+  /* 저장 기록 뷰 */
+  .hist-toolbar {
+    display: flex;
+    gap: 6px;
+  }
+  .hist-search {
+    flex: 1;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 12px;
+    font-size: 13px;
+    outline: none;
+  }
+  .hist-csv {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 0 12px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #333d4b;
+    cursor: pointer;
+  }
+  .hist-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+  }
+  .hist-info { display: flex; flex-direction: column; gap: 3px; }
+  .hist-title { font-size: 14px; font-weight: 700; }
+  .hist-sub { font-size: 12px; color: var(--muted); }
+  .hist-del {
+    border: none;
+    background: #fee2e2;
+    color: #dc2626;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <button class="menu-btn" id="openMenuBtn">☰</button>
+    <span class="page-title" id="headerTitle">🍎 APPLE Score</span>
+  </div>
+  <button class="unit-pill" id="unitToggleBtn">일반단위 (mg/dL)</button>
+</div>
+
+<!-- 좌측 슬라이드 사이드바 -->
+<div class="backdrop" id="backdrop"></div>
+<nav class="sidebar" id="sidebar">
+  <div class="sb-header">
+    <div class="sb-logo-wrap">
+      <!-- 심플 시안 2 로고: 화이트 배경 + 로열 블루 B + 우측 상단 플러스(+) -->
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" width="58" height="58">
+        <rect width="180" height="180" fill="#f8fafc"/>
+        <text x="83" y="98" text-anchor="middle" dominant-baseline="central" font-family="-apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="112" font-weight="900" fill="#1b64da">B</text>
+        <path d="M132 42 V68 M119 55 H145" stroke="#1b64da" stroke-width="9" stroke-linecap="square"/>
+      </svg>
+    </div>
+    <div class="sb-title">Beeng's 만물창고</div>
+    <div class="sb-sub">B-Lab</div>
+  </div>
+
+  <div class="sb-menu" id="sbMenu">
+    <!-- ============================================================
+         [★ 1단계: 사이드바 메뉴 버튼 추가 구역]
+         새 계산기를 추가할 때 아래 <button> 형식으로 한 줄씩 추가하세요.
+         (data-nav="고유이름" 값을 2단계의 if문과 맞춰주시면 됩니다)
+         ============================================================ -->
+    <button class="sb-item active" data-nav="apple">🍎 APPLE Score</button>
+    <!-- 예시: <button class="sb-item" data-nav="fluid">💧 수액 속도 계산기</button> -->
+
+    <div class="sb-divider"></div>
+    <button class="sb-item" data-nav="history">📁 저장된 환자 기록 (<span id="sbCount">0</span>)</button>
+  </div>
+
+  <div class="sb-footer">Beeng's 만물창고 · B-Lab</div>
+</nav>
+
+<div class="container" id="mainContainer"></div>
+
+<div class="bottom-bar low" id="bottomBar">
+  <div class="res-top">
+    <div class="res-nums">
+      <span class="res-score" id="scoreText">0 / 80점</span>
+      <span class="res-mort" id="mortText">예상 사망률 0.5%</span>
+    </div>
+    <span class="risk-tag" id="riskTag">저위험</span>
+  </div>
+  <div class="res-btns">
+    <button class="btn-reset" id="resetBtn">초기화</button>
+    <button class="btn-save" id="saveBtn">💾 기록 저장</button>
+    <button class="btn-copy" id="copyBtn">📋 EMR 복사</button>
+  </div>
+</div>
+
+<script>
+const APPLE_DATA = {
+  canine: {
+    full: {
+      label: "🐶 강아지 APPLE full", max: 80, cutoff: 30,
+      calcMort: s => 1 / (1 + Math.exp(-((0.165 * s) - 5.291))),
+      items: [
+        { id: "crea", name: "크레아티닌 (Creatinine)", unitConv: "mg/dL", unitSi: "µmol/L", opts: [
+          { conv: "< 0.92", si: "< 81", pts: 0 }, { conv: "0.92–1.58", si: "81–140", pts: 2 },
+          { conv: "1.59–2.49", si: "141–220", pts: 4 }, { conv: "2.50–3.96", si: "221–350", pts: 6 },
+          { conv: "> 3.96", si: "> 350", pts: 8 }
+        ]},
+        { id: "wbc", name: "백혈구 (WBC)", unitConv: "×10³/µL", unitSi: "×10⁹/L", opts: [
+          { conv: "< 6.0", si: "< 6.0", pts: 4 }, { conv: "6.0–16.9", si: "6.0–16.9", pts: 0 },
+          { conv: "17.0–24.9", si: "17.0–24.9", pts: 2 }, { conv: "25.0–39.9", si: "25.0–39.9", pts: 4 },
+          { conv: "≥ 40.0", si: "≥ 40.0", pts: 6 }
+        ]},
+        { id: "alb", name: "알부민 (Albumin)", unitConv: "g/dL", unitSi: "g/L", opts: [
+          { conv: "≥ 3.1", si: "≥ 31", pts: 0 }, { conv: "2.6–3.0", si: "26–30", pts: 2 },
+          { conv: "2.1–2.5", si: "21–25", pts: 4 }, { conv: "1.6–2.0", si: "16–20", pts: 6 },
+          { conv: "≤ 1.5", si: "≤ 15", pts: 8 }
+        ]},
+        { id: "spo2", name: "산소포화도 (SpO₂)", unitConv: "%", unitSi: "%", opts: [
+          { conv: "≥ 96%", si: "≥ 96%", pts: 0 }, { conv: "93–95%", si: "93–95%", pts: 2 },
+          { conv: "90–92%", si: "90–92%", pts: 4 }, { conv: "86–89%", si: "86–89%", pts: 6 },
+          { conv: "≤ 85%", si: "≤ 85%", pts: 8 }
+        ]},
+        { id: "tbil", name: "총 빌리루빈 (T.Bil)", unitConv: "mg/dL", unitSi: "µmol/L", opts: [
+          { conv: "≤ 0.29", si: "≤ 5", pts: 0 }, { conv: "0.30–0.88", si: "6–15", pts: 2 },
+          { conv: "0.89–1.75", si: "16–30", pts: 4 }, { conv: "1.76–3.51", si: "31–60", pts: 6 },
+          { conv: "> 3.51", si: "> 60", pts: 8 }
+        ]},
+        { id: "ment", name: "정신 상태 (Mentation)", unitConv: "0–4점", unitSi: "0–4점", opts: [
+          { conv: "0: 정상", si: "0: 정상", pts: 0 }, { conv: "1: 자립/둔함", si: "1: 자립/둔함", pts: 3 },
+          { conv: "2: 부축기립", si: "2: 부축기립", pts: 6 }, { conv: "3: 기립불가", si: "3: 기립불가", pts: 9 },
+          { conv: "4: 혼수/무반응", si: "4: 혼수/무반응", pts: 12 }
+        ]},
+        { id: "rr", name: "호흡수 (RR)", unitConv: "회/분", unitSi: "breaths/min", opts: [
+          { conv: "≤ 24", si: "≤ 24", pts: 0 }, { conv: "25–36", si: "25–36", pts: 2 },
+          { conv: "37–48", si: "37–48", pts: 4 }, { conv: "49–60", si: "49–60", pts: 6 },
+          { conv: "> 60", si: "> 60", pts: 8 }
+        ]},
+        { id: "age", name: "연령 (Age)", unitConv: "세", unitSi: "years", opts: [
+          { conv: "< 2세", si: "< 2 yr", pts: 0 }, { conv: "2–4세", si: "2–4 yr", pts: 2 },
+          { conv: "5–7세", si: "5–7 yr", pts: 4 }, { conv: "8–10세", si: "8–10 yr", pts: 6 },
+          { conv: "> 10세", si: "> 10 yr", pts: 8 }
+        ]},
+        { id: "fluid", name: "체액 저류 (복수/흉수/심낭수)", unitConv: "강 수", unitSi: "cavities", opts: [
+          { conv: "0: 없음", si: "0: None", pts: 0 }, { conv: "1곳", si: "1 cavity", pts: 3 },
+          { conv: "2곳", si: "2 cavities", pts: 6 }, { conv: "3곳 모두", si: "3 cavities", pts: 9 }
+        ]},
+        { id: "lac", name: "혈중 젖산 (Lactate)", unitConv: "mmol/L", unitSi: "mmol/L", opts: [
+          { conv: "< 2.0", si: "< 2.0", pts: 0 }, { conv: "2.0–3.9", si: "2.0–3.9", pts: 1 },
+          { conv: "4.0–5.9", si: "4.0–5.9", pts: 2 }, { conv: "6.0–7.9", si: "6.0–7.9", pts: 3 },
+          { conv: "≥ 8.0", si: "≥ 8.0", pts: 5 }
+        ]}
+      ]
+    },
+    fast: {
+      label: "🐶 강아지 APPLE fast", max: 50, cutoff: 25,
+      calcMort: s => 1 / (1 + Math.exp(-((0.181 * s) - 4.741))),
+      items: [
+        { id: "glu", name: "혈당 (Glucose)", unitConv: "mg/dL", unitSi: "mmol/L", opts: [
+          { conv: "81–125", si: "4.5–6.9", pts: 0 }, { conv: "63–80 / 126–179", si: "3.5–4.4 / 7.0–9.9", pts: 2 },
+          { conv: "45–62 / 180–250", si: "2.5–3.4 / 10.0–13.9", pts: 5 }, { conv: "< 45 / ≥ 251", si: "< 2.5 / ≥ 14.0", pts: 8 }
+        ]},
+        { id: "alb", name: "알부민 (Albumin)", unitConv: "g/dL", unitSi: "g/L", opts: [
+          { conv: "≥ 3.1", si: "≥ 31", pts: 0 }, { conv: "2.6–3.0", si: "26–30", pts: 3 },
+          { conv: "2.1–2.5", si: "21–25", pts: 5 }, { conv: "1.6–2.0", si: "16–20", pts: 8 },
+          { conv: "≤ 1.5", si: "≤ 15", pts: 10 }
+        ]},
+        { id: "lac", name: "혈중 젖산 (Lactate)", unitConv: "mmol/L", unitSi: "mmol/L", opts: [
+          { conv: "< 2.0", si: "< 2.0", pts: 0 }, { conv: "2.0–3.9", si: "2.0–3.9", pts: 3 },
+          { conv: "4.0–5.9", si: "4.0–5.9", pts: 6 }, { conv: "6.0–7.9", si: "6.0–7.9", pts: 8 },
+          { conv: "≥ 8.0", si: "≥ 8.0", pts: 10 }
+        ]},
+        { id: "plt", name: "혈소판 (Platelets)", unitConv: "×10³/µL", unitSi: "×10⁹/L", opts: [
+          { conv: "≥ 151", si: "≥ 151", pts: 0 }, { conv: "101–150", si: "101–150", pts: 3 },
+          { conv: "51–100", si: "51–100", pts: 6 }, { conv: "≤ 50", si: "≤ 50", pts: 8 }
+        ]},
+        { id: "ment", name: "정신 상태 (Mentation)", unitConv: "0–4점", unitSi: "0–4점", opts: [
+          { conv: "0: 정상", si: "0: 정상", pts: 0 }, { conv: "1: 자립/둔함", si: "1: 자립/둔함", pts: 4 },
+          { conv: "2: 부축기립", si: "2: 부축기립", pts: 7 }, { conv: "3: 기립불가", si: "3: 기립불가", pts: 11 },
+          { conv: "4: 혼수/무반응", si: "4: 혼수/무반응", pts: 14 }
+        ]}
+      ]
+    }
+  },
+  feline: {
+    full: {
+      label: "🐱 고양이 APPLE full", max: 80, cutoff: 43,
+      calcMort: s => 1 / (1 + Math.exp(-((0.213 * s) - 9.472))),
+      items: [
+        { id: "f_ment", name: "정신 상태 (Mentation)", unitConv: "0–4점", unitSi: "0–4점", opts: [
+          { conv: "0: 정상", si: "0: 정상", pts: 0 }, { conv: "1: 자립/둔함", si: "1: 자립/둔함", pts: 3 },
+          { conv: "2: 부축기립", si: "2: 부축기립", pts: 7 }, { conv: "3: 기립불가", si: "3: 기립불가", pts: 10 },
+          { conv: "4: 혼수/무반응", si: "4: 혼수/무반응", pts: 14 }
+        ]},
+        { id: "f_temp", name: "직장 체온 (Temp)", unitConv: "°C", unitSi: "°C", opts: [
+          { conv: "≥ 38.3", si: "≥ 38.3", pts: 0 }, { conv: "37.5–38.2", si: "37.5–38.2", pts: 3 },
+          { conv: "36.5–37.4", si: "36.5–37.4", pts: 6 }, { conv: "35.5–36.4", si: "35.5–36.4", pts: 9 },
+          { conv: "< 35.5", si: "< 35.5", pts: 12 }
+        ]},
+        { id: "f_map", name: "평균동맥압 (MAP)", unitConv: "mmHg", unitSi: "mmHg", opts: [
+          { conv: "≥ 95", si: "≥ 95", pts: 0 }, { conv: "80–94", si: "80–94", pts: 3 },
+          { conv: "65–79", si: "65–79", pts: 6 }, { conv: "50–64", si: "50–64", pts: 9 },
+          { conv: "< 50", si: "< 50", pts: 12 }
+        ]},
+        { id: "f_lac", name: "혈중 젖산 (Lactate)", unitConv: "mmol/L", unitSi: "mmol/L", opts: [
+          { conv: "< 2.0", si: "< 2.0", pts: 0 }, { conv: "2.0–3.9", si: "2.0–3.9", pts: 2 },
+          { conv: "4.0–6.9", si: "4.0–6.9", pts: 5 }, { conv: "7.0–9.9", si: "7.0–9.9", pts: 8 },
+          { conv: "≥ 10.0", si: "≥ 10.0", pts: 10 }
+        ]},
+        { id: "f_pcv", name: "적혈구용적률 (PCV)", unitConv: "%", unitSi: "L/L", opts: [
+          { conv: "≥ 31%", si: "≥ 0.31", pts: 0 }, { conv: "26–30%", si: "0.26–0.30", pts: 2 },
+          { conv: "21–25%", si: "0.21–0.25", pts: 4 }, { conv: "16–20%", si: "0.16–0.20", pts: 6 },
+          { conv: "≤ 15%", si: "≤ 0.15", pts: 8 }
+        ]},
+        { id: "f_urea", name: "혈중 요소 (BUN / Urea)", unitConv: "mg/dL", unitSi: "mmol/L", opts: [
+          { conv: "≤ 28", si: "≤ 10.0", pts: 0 }, { conv: "29–56", si: "10.1–20.0", pts: 3 },
+          { conv: "57–98", si: "20.1–35.0", pts: 6 }, { conv: "> 98", si: "> 35.0", pts: 9 }
+        ]},
+        { id: "f_cl", name: "염소 (Chloride)", unitConv: "mEq/L", unitSi: "mmol/L", opts: [
+          { conv: "≥ 115", si: "≥ 115", pts: 0 }, { conv: "108–114", si: "108–114", pts: 3 },
+          { conv: "101–107", si: "101–107", pts: 6 }, { conv: "≤ 100", si: "≤ 100", pts: 8 }
+        ]},
+        { id: "f_fluid", name: "체액 저류 (복수/흉수/심낭수)", unitConv: "강 수", unitSi: "cavities", opts: [
+          { conv: "0: 없음", si: "0: None", pts: 0 }, { conv: "1곳", si: "1 cavity", pts: 3 },
+          { conv: "≥ 2곳", si: "≥ 2 cavities", pts: 7 }
+        ]}
+      ]
+    },
+    fast: {
+      label: "🐱 고양이 APPLE fast", max: 50, cutoff: 24,
+      calcMort: s => 1 / (1 + Math.exp(-((0.203 * s) - 6.142))),
+      items: [
+        { id: "f_ment", name: "정신 상태 (Mentation)", unitConv: "0–4점", unitSi: "0–4점", opts: [
+          { conv: "0: 정상", si: "0: 정상", pts: 0 }, { conv: "1: 자립/둔함", si: "1: 자립/둔함", pts: 3 },
+          { conv: "2: 부축기립", si: "2: 부축기립", pts: 6 }, { conv: "3: 기립불가", si: "3: 기립불가", pts: 9 },
+          { conv: "4: 혼수/무반응", si: "4: 혼수/무반응", pts: 12 }
+        ]},
+        { id: "f_temp", name: "직장 체온 (Temp)", unitConv: "°C", unitSi: "°C", opts: [
+          { conv: "≥ 38.3", si: "≥ 38.3", pts: 0 }, { conv: "37.5–38.2", si: "37.5–38.2", pts: 2 },
+          { conv: "36.5–37.4", si: "36.5–37.4", pts: 5 }, { conv: "35.5–36.4", si: "35.5–36.4", pts: 8 },
+          { conv: "< 35.5", si: "< 35.5", pts: 11 }
+        ]},
+        { id: "f_map", name: "평균동맥압 (MAP)", unitConv: "mmHg", unitSi: "mmHg", opts: [
+          { conv: "≥ 95", si: "≥ 95", pts: 0 }, { conv: "80–94", si: "80–94", pts: 2 },
+          { conv: "65–79", si: "65–79", pts: 5 }, { conv: "50–64", si: "50–64", pts: 8 },
+          { conv: "< 50", si: "< 50", pts: 11 }
+        ]},
+        { id: "f_lac", name: "혈중 젖산 (Lactate)", unitConv: "mmol/L", unitSi: "mmol/L", opts: [
+          { conv: "< 2.0", si: "< 2.0", pts: 0 }, { conv: "2.0–3.9", si: "2.0–3.9", pts: 2 },
+          { conv: "4.0–6.9", si: "4.0–6.9", pts: 4 }, { conv: "7.0–9.9", si: "7.0–9.9", pts: 7 },
+          { conv: "≥ 10.0", si: "≥ 10.0", pts: 9 }
+        ]},
+        { id: "f_pcv", name: "적혈구용적률 (PCV)", unitConv: "%", unitSi: "L/L", opts: [
+          { conv: "≥ 31%", si: "≥ 0.31", pts: 0 }, { conv: "26–30%", si: "0.26–0.30", pts: 2 },
+          { conv: "21–25%", si: "0.21–0.25", pts: 4 }, { conv: "16–20%", si: "0.16–0.20", pts: 5 },
+          { conv: "≤ 15%", si: "≤ 0.15", pts: 7 }
+        ]}
+      ]
+    }
+  }
+};
+
+const STORAGE_KEY = "blab_apple_records_v1";
+let state = {
+  nav: "apple",
+  species: "canine",
+  mode: "full",
+  unit: "conv",
+  ptId: "",
+  ptName: "",
+  searchKw: "",
+  selectedIdx: {}
+};
+let records = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+function evaluateApple() {
+  const cfg = APPLE_DATA[state.species][state.mode];
+  let total = 0;
+  cfg.items.forEach(it => {
+    if (state.selectedIdx[it.id] === undefined) {
+      const z = it.opts.findIndex(o => o.pts === 0);
+      state.selectedIdx[it.id] = z >= 0 ? z : 0;
+    }
+    total += it.opts[state.selectedIdx[it.id]].pts;
+  });
+  const mortPct = cfg.calcMort(total) * 100;
+  let level = "low", label = "저위험";
+  if (total > cfg.cutoff) { level = "high"; label = `고위험(>${cfg.cutoff})`; }
+  else if (total > Math.floor(cfg.cutoff * 0.65)) { level = "mid"; label = "중등도"; }
+  return { cfg, total, mortPct, level, label };
+}
+
+function renderView() {
+  document.getElementById("sbCount").textContent = records.length;
+  const container = document.getElementById("mainContainer");
+  const bottomBar = document.getElementById("bottomBar");
+  const unitBtn = document.getElementById("unitToggleBtn");
+
+  // ============================================================
+  // [★ 2단계: 새 계산기 화면 렌더링 구역]
+  // 1단계에서 추가한 data-nav 값과 똑같은 이름으로 아래처럼 추가하세요.
+  //
+  // if (state.nav === "fluid") {
+  //   document.getElementById("headerTitle").textContent = "💧 수액 속도 계산기";
+  //   unitBtn.style.display = "none";
+  //   bottomBar.style.display = "none";
+  //   container.innerHTML = `<div class="item-card">여기에 수액 계산기 UI 작성</div>`;
+  //   return;
+  // }
+  // ============================================================
+
+  if (state.nav === "history") {
+    document.getElementById("headerTitle").textContent = "📁 저장된 환자 기록";
+    unitBtn.style.display = "none";
+    bottomBar.style.display = "none";
+
+    const filtered = records.filter(r =>
+      (r.ptId || "").toLowerCase().includes(state.searchKw.toLowerCase()) ||
+      (r.ptName || "").toLowerCase().includes(state.searchKw.toLowerCase())
+    );
+
+    let html = `
+      <div class="hist-toolbar">
+        <input class="hist-search" id="histSearchInput" type="text" placeholder="환자번호 또는 이름 검색..." value="${state.searchKw}" />
+        <button class="hist-csv" id="exportCsvBtn">CSV 내보내기</button>
+      </div>
+    `;
+
+    if (!filtered.length) {
+      html += `<div class="row-card" style="justify-content:center; color:#8b95a1; padding:30px;">저장된 계산 기록이 없습니다.</div>`;
+    } else {
+      html += filtered.map(r => `
+        <div class="hist-card" data-uid="${r.uid}">
+          <div class="hist-info">
+            <div class="hist-title">${[r.ptId ? "#"+r.ptId : "", r.ptName || "미기재 환자"].filter(Boolean).join(" ")}</div>
+            <div class="hist-sub">${r.labelTitle} · ${r.total}/${r.max}점 · 사망 ${r.mortPct.toFixed(1)}% (${r.riskLabel})</div>
+            <div class="hist-sub" style="font-size:11px;">${r.timestamp}</div>
+          </div>
+          <button class="hist-del" data-del="${r.uid}">삭제</button>
+        </div>
+      `).join("");
+    }
+
+    container.innerHTML = html;
+
+    document.getElementById("histSearchInput").addEventListener("input", e => {
+      state.searchKw = e.target.value;
+      renderView();
+    });
+    document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
+
+    container.querySelectorAll(".hist-card").forEach(el => {
+      el.addEventListener("click", e => {
+        if (e.target.dataset.del) return;
+        const rec = records.find(x => x.uid === el.dataset.uid);
+        if (!rec) return;
+        state.nav = "apple";
+        state.species = rec.species;
+        state.mode = rec.mode;
+        state.ptId = rec.ptId;
+        state.ptName = rec.ptName;
+        state.selectedIdx = { ...rec.selectedIdx };
+        updateSidebarActive();
+        renderView();
+      });
+    });
+
+    container.querySelectorAll(".hist-del").forEach(btn => {
+      btn.addEventListener("click", e => {
+        e.stopPropagation();
+        records = records.filter(x => x.uid !== btn.dataset.del);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        renderView();
+      });
+    });
+    return;
+  }
+
+  // 기본 화면: 🍎 APPLE Score
+  document.getElementById("headerTitle").textContent = "🍎 APPLE Score";
+  unitBtn.style.display = "inline-block";
+  unitBtn.textContent = state.unit === "conv" ? "일반단위 (mg/dL)" : "SI단위 (µmol/L)";
+  bottomBar.style.display = "block";
+
+  const { cfg, total, mortPct, level, label } = evaluateApple();
+
+  let html = `
+    <div class="mode-switch-grid">
+      <div class="seg-box">
+        <button type="button" class="${state.species === "canine" ? "active" : ""}" data-sp="canine">🐶 강아지</button>
+        <button type="button" class="${state.species === "feline" ? "active" : ""}" data-sp="feline">🐱 고양이</button>
+      </div>
+      <div class="seg-box">
+        <button type="button" class="${state.mode === "full" ? "active" : ""}" data-md="full">full (80점)</button>
+        <button type="button" class="${state.mode === "fast" ? "active" : ""}" data-md="fast">fast (50점)</button>
+      </div>
+    </div>
+
+    <div class="patient-row">
+      <div class="row-card">
+        <span class="row-label">번호</span>
+        <input class="row-input" id="inPtId" type="text" placeholder="차트번호" value="${state.ptId}" />
+      </div>
+      <div class="row-card">
+        <span class="row-label">이름</span>
+        <input class="row-input" id="inPtName" type="text" placeholder="환자이름" value="${state.ptName}" />
+      </div>
+    </div>
+  `;
+
+  cfg.items.forEach(it => {
+    const selIdx = state.selectedIdx[it.id];
+    const selOpt = it.opts[selIdx];
+    html += `
+      <div class="item-card">
+        <div class="item-top">
+          <div><span class="item-name">${it.name}</span> <span class="item-unit">[${state.unit === "conv" ? it.unitConv : it.unitSi}]</span></div>
+          <span class="item-pts">+${selOpt.pts}점</span>
+        </div>
+        <div class="chip-group">
+          ${it.opts.map((o, i) => `
+            <button type="button" class="chip ${i === selIdx ? "selected" : ""}" data-id="${it.id}" data-idx="${i}">
+              ${state.unit === "conv" ? o.conv : o.si} (+${o.pts})
+            </button>
+          `).join("")}
+        </div>
+      </div>
+    `;
+  });
+
+  container.innerHTML = html;
+
+  container.querySelectorAll("[data-sp]").forEach(b => {
+    b.addEventListener("click", () => { state.species = b.dataset.sp; renderView(); });
+  });
+  container.querySelectorAll("[data-md]").forEach(b => {
+    b.addEventListener("click", () => { state.mode = b.dataset.md; renderView(); });
+  });
+  document.getElementById("inPtId").addEventListener("input", e => state.ptId = e.target.value);
+  document.getElementById("inPtName").addEventListener("input", e => state.ptName = e.target.value);
+  container.querySelectorAll(".chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.selectedIdx[btn.dataset.id] = Number(btn.dataset.idx);
+      renderView();
+    });
+  });
+
+  bottomBar.className = `bottom-bar ${level}`;
+  document.getElementById("scoreText").textContent = `${total} / ${cfg.max}점`;
+  document.getElementById("mortText").textContent = `예상 사망률 ${mortPct.toFixed(1)}%`;
+  document.getElementById("riskTag").textContent = label;
+}
+
+const sidebar = document.getElementById("sidebar");
+const backdrop = document.getElementById("backdrop");
+document.getElementById("openMenuBtn").addEventListener("click", () => {
+  sidebar.classList.add("open");
+  backdrop.classList.add("open");
+});
+backdrop.addEventListener("click", () => {
+  sidebar.classList.remove("open");
+  backdrop.classList.remove("open");
+});
+
+function updateSidebarActive() {
+  document.querySelectorAll(".sb-item").forEach(b => b.classList.toggle("active", b.dataset.nav === state.nav));
+}
+
+document.querySelectorAll(".sb-item").forEach(btn => {
+  btn.addEventListener("click", () => {
+    state.nav = btn.dataset.nav;
+    updateSidebarActive();
+    sidebar.classList.remove("open");
+    backdrop.classList.remove("open");
+    renderView();
+    window.scrollTo(0, 0);
+  });
+});
+
+document.getElementById("unitToggleBtn").addEventListener("click", () => {
+  state.unit = state.unit === "conv" ? "si" : "conv";
+  renderView();
+});
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  state.selectedIdx = {};
+  state.ptId = "";
+  state.ptName = "";
+  renderView();
+});
+
+document.getElementById("saveBtn").addEventListener("click", () => {
+  const { cfg, total, mortPct, label } = evaluateApple();
+  const now = new Date();
+  const ts = `${now.getMonth()+1}/${now.getDate()} ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+  const details = cfg.items.map(it => {
+    const o = it.opts[state.selectedIdx[it.id]];
+    return `${it.name.split(" (")[0]}:${state.unit === "conv" ? o.conv : o.si}(+${o.pts})`;
+  }).join(" / ");
+
+  records.unshift({
+    uid: String(Date.now()),
+    timestamp: ts,
+    ptId: state.ptId.trim(),
+    ptName: state.ptName.trim(),
+    species: state.species,
+    mode: state.mode,
+    labelTitle: cfg.label,
+    total,
+    max: cfg.max,
+    mortPct,
+    riskLabel: label,
+    details,
+    selectedIdx: { ...state.selectedIdx }
+  });
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+  document.getElementById("sbCount").textContent = records.length;
+
+  const b = document.getElementById("saveBtn");
+  b.textContent = "✓ 저장완료";
+  setTimeout(() => b.textContent = "💾 기록 저장", 1100);
+});
+
+document.getElementById("copyBtn").addEventListener("click", () => {
+  const { cfg, total, mortPct, label } = evaluateApple();
+  const ptTag = (state.ptId || state.ptName) ? `[${[state.ptId, state.ptName].filter(Boolean).join("/")}] ` : "";
+  const details = cfg.items.map(it => {
+    const o = it.opts[state.selectedIdx[it.id]];
+    return `${it.name.split(" (")[0]}:${state.unit === "conv" ? o.conv : o.si}(+${o.pts})`;
+  }).join(", ");
+  const text = `${ptTag}[${cfg.label.replace(/^.+?\s/, "")}] ${total}/${cfg.max}점 (${label}) | 예상 사망률: ${mortPct.toFixed(1)}% | ${details}`;
+  navigator.clipboard.writeText(text).then(() => {
+    const b = document.getElementById("copyBtn");
+    b.textContent = "✓ 복사됨";
+    setTimeout(() => b.textContent = "📋 EMR 복사", 1100);
+  });
+});
+
+function exportCsv() {
+  if (!records.length) return alert("내보낼 기록이 없습니다.");
+  const header = ["저장시각", "환자번호", "환자이름", "구분", "총점", "만점", "위험도", "예상사망률(%)", "세부항목"];
+  const rows = records.map(r => [
+    r.timestamp, r.ptId, r.ptName, r.labelTitle, r.total, r.max, r.riskLabel, r.mortPct.toFixed(1),
+    `"${(r.details || "").replace(/"/g, '""')}"`
+  ].join(","));
+  const csv = "\uFEFF" + [header.join(","), ...rows].join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `BLab_APPLE_History_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+}
+
+renderView();
+</script>
+</body>
+</html>
