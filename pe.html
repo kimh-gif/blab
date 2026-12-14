@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>신체검사 (PE)</title>
+<style>
+  :root {
+    --bg: #f4f6f8;
+    --card: #ffffff;
+    --border: #e5e8eb;
+    --text: #191f28;
+    --muted: #8b95a1;
+    --blue: #1b64da;
+    --blue-soft: #e8f3ff;
+    --navy: #0d1323;
+    --green: #16a34a;
+    --green-soft: #dcfce7;
+    --amber: #d97706;
+    --amber-soft: #fef3c7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: 132px;
+  }
+  .sub-header {
+    background: #ffffff;
+    border-bottom: 1px solid var(--border);
+    padding: 8px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .sub-tabs { display: flex; gap: 6px; }
+  .sub-tab {
+    border: 1px solid var(--border);
+    background: #f9fafb;
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #4e5968;
+    cursor: pointer;
+  }
+  .sub-tab.active { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
+  .container {
+    max-width: 620px;
+    margin: 0 auto;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .patient-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .row-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 11px;
+    padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  }
+  .row-label { font-size: 12.5px; font-weight: 600; color: #4e5968; white-space: nowrap; }
+  .row-input {
+    border: none; text-align: right; font-size: 13.5px; font-weight: 700;
+    color: var(--blue); width: 100%; outline: none; background: transparent;
+  }
+  .row-input::placeholder { color: #b0b8c1; font-weight: 400; }
+
+  .pe-preset-bar { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; }
+  .btn-all-wnl {
+    border: 1.5px solid var(--green); background: var(--green-soft); color: var(--green);
+    border-radius: 10px; padding: 10px 12px; font-size: 13px; font-weight: 800; cursor: pointer;
+  }
+  .btn-pe-clear {
+    border: 1px solid var(--border); background: #ffffff; color: #4e5968;
+    border-radius: 10px; padding: 10px 12px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .part-banner {
+    background: #e8eef6; color: #1e3a8a; font-size: 12.5px; font-weight: 800;
+    padding: 8px 12px; border-radius: 9px; margin-top: 4px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .item-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 11px;
+    padding: 11px 12px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .item-name { font-size: 13.5px; font-weight: 800; color: #191f28; }
+  .item-pts { font-size: 12px; font-weight: 800; color: var(--blue); white-space: nowrap; }
+
+  .pe-sub-label {
+    font-size: 11.5px; font-weight: 700; color: #4e5968; margin-top: 2px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .pe-sub-hint { font-size: 11px; font-weight: 600; color: var(--blue); }
+  .pe-bcs-grid { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 3px; }
+  .pe-bcs-btn {
+    border: 1px solid var(--border); background: #f9fafb; border-radius: 7px;
+    padding: 8px 0; font-size: 12px; font-weight: 700; color: #4e5968; cursor: pointer;
+  }
+  .pe-bcs-btn.selected { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
+  .pe-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+  .pe-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+  .pe-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .pe-grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  .pe-wrap { display: flex; flex-wrap: wrap; gap: 5px; }
+  .pe-btn {
+    border: 1px solid var(--border); background: #f9fafb; border-radius: 8px;
+    padding: 7.5px 8px; font-size: 11.5px; font-weight: 600; color: #333d4b;
+    text-align: center; cursor: pointer; line-height: 1.25; word-break: keep-all;
+  }
+  .pe-btn .ko { font-size: 10px; opacity: 0.82; font-weight: 500; }
+  .pe-btn.selected { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); font-weight: 700; }
+  .pe-btn.norm-btn.selected { background: var(--green-soft); border-color: var(--green); color: var(--green); font-weight: 800; }
+  .pe-btn.warn-btn.selected { background: var(--amber-soft); border-color: var(--amber); color: #b45309; font-weight: 700; }
+  .pe-sub-box {
+    background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px;
+    padding: 8px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .pe-micro-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    flex-wrap: wrap; background: #ffffff; border: 1px solid var(--border); border-radius: 7px; padding: 5px 8px;
+  }
+  .pe-micro-title { font-size: 11px; font-weight: 700; color: #4e5968; }
+  .pe-micro-btns { display: flex; gap: 4px; flex-wrap: wrap; }
+  .pe-micro-btn {
+    border: 1px solid var(--border); background: #f9fafb; border-radius: 6px;
+    padding: 4px 7px; font-size: 10.5px; font-weight: 600; color: #4e5968; cursor: pointer;
+  }
+  .pe-micro-btn.selected { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); font-weight: 700; }
+
+  .acc-card { background: var(--card); border: 1px solid var(--border); border-radius: 11px; overflow: hidden; }
+  .acc-card.has-wnl { border-left: 3.5px solid var(--green); }
+  .acc-card.has-abn { border-left: 3.5px solid var(--blue); }
+  .acc-head { padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; background: #ffffff; }
+  .acc-title-wrap { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+  .acc-title { font-size: 13px; font-weight: 800; color: #191f28; }
+  .acc-status { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .acc-status.wnl { color: var(--green); font-weight: 700; }
+  .acc-status.abn { color: var(--blue); font-weight: 700; }
+  .acc-actions { display: flex; align-items: center; gap: 6px; }
+  .acc-wnl-chip {
+    border: 1px solid var(--border); background: #f9fafb; color: #4e5968;
+    border-radius: 7px; padding: 5px 9px; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .acc-wnl-chip.selected { background: var(--green-soft); border-color: var(--green); color: var(--green); font-weight: 800; }
+  .acc-arrow { font-size: 12px; color: var(--muted); width: 18px; text-align: center; }
+  .acc-body { padding: 10px 12px 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; background: #fcfcfd; }
+
+  .ln-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: #ffffff; border: 1px solid var(--border); border-radius: 7px; padding: 6px 10px;
+  }
+  .ln-name { font-size: 12px; font-weight: 600; color: #333d4b; }
+  .ln-input-wrap { display: flex; align-items: center; gap: 4px; }
+  .ln-input {
+    width: 64px; border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 6px;
+    text-align: right; font-size: 13px; font-weight: 700; color: var(--blue); outline: none;
+  }
+  .ln-unit { font-size: 11px; color: var(--muted); }
+  .pe-note-input {
+    width: 100%; border: 1px solid var(--border); background: #f9fafb; border-radius: 8px;
+    padding: 8px 10px; font-size: 12.5px; color: var(--text); outline: none;
+  }
+  .emr-preview {
+    background: #0f172a; border-radius: 9px; padding: 11px 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11.5px; line-height: 1.5; color: #f8fafc; white-space: pre-wrap; word-break: break-word;
+  }
+
+  .bottom-bar {
+    position: fixed; bottom: 0; left: 0; right: 0; background: #f8fbff;
+    border-top: 2px solid var(--blue); padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08); z-index: 40;
+  }
+  .res-top { max-width: 620px; margin: 0 auto 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .res-nums { display: flex; align-items: baseline; gap: 10px; overflow: hidden; }
+  .res-score { font-size: 17.5px; font-weight: 900; color: #191f28; white-space: nowrap; }
+  .res-mort { font-size: 13px; font-weight: 800; color: var(--blue); white-space: nowrap; }
+  .risk-tag { font-size: 11.5px; font-weight: 800; padding: 3px 9px; border-radius: 6px; color: #fff; background: var(--blue); }
+  .risk-tag.all-ok { background: var(--green); }
+  .res-btns { max-width: 620px; margin: 0 auto; display: flex; gap: 6px; }
+  .res-btns button { flex: 1; border: none; border-radius: 8px; padding: 9px 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+  .btn-reset { background: #e5e8eb; color: #333d4b; flex: 0.55 !important; }
+  .btn-save { background: var(--navy); color: #ffffff; }
+  .btn-copy { background: var(--blue); color: #ffffff; }
+
+  .hist-toolbar { display: flex; gap: 6px; }
+  .hist-search { flex: 1; background: #fff; border: 1px solid var(--border); border-radius: 9px; padding: 9px 12px; font-size: 13px; outline: none; }
+  .hist-csv { background: #fff; border: 1px solid var(--border); border-radius: 9px; padding: 0 12px; font-size: 12px; font-weight: 700; color: #333d4b; cursor: pointer; }
+  .hist-card { background: #fff; border: 1px solid var(--border); border-radius: 11px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+  .hist-info { display: flex; flex-direction: column; gap: 3px; }
+  .hist-title { font-size: 14px; font-weight: 700; }
+  .hist-sub { font-size: 12px; color: var(--muted); }
+  .hist-del { border: none; background: #fee2e2; color: #dc2626; border-radius: 6px; padding: 6px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<div class="sub-header">
+  <div class="sub-tabs">
+    <button class="sub-tab active" id="tabExam">진찰 입력</button>
+    <button class="sub-tab" id="tabHist">📁 저장기록 (<span id="recCnt">0</span>)</button>
+  </div>
+</div>
+
+<div class="container" id="mainContainer"></div>
+
+<div class="bottom-bar" id="bottomBar">
+  <div class="res-top">
+    <div class="res-nums">
+      <span class="res-score" id="scoreText">선택 0개 영역</span>
+      <span class="res-mort" id="mortText">부분 선택 가능</span>
+    </div>
+    <span class="risk-tag" id="riskTag">미선택</span>
+  </div>
+  <div class="res-btns">
+    <button class="btn-reset" id="resetBtn">초기화</button>
+    <button class="btn-save" id="saveBtn">💾 기록 저장</button>
+    <button class="btn-copy" id="copyBtn">📋 EMR 복사</button>
+  </div>
+</div>
+
+<script>
+const PE_CFG = {
+  bcsDesc: { 1:"1/9 (Cachectic · 악액질)", 2:"2/9 (Cachectic · 악액질)", 3:"3/9 (Skinny · 마름)", 4:"4/9 (Slim · 날씬함)", 5:"5/9 (Optimal · 이상적)", 6:"6/9 (Overweight · 과체중)", 7:"7/9 (Overweight · 과체중)", 8:"8/9 (Obese · 비만)", 9:"9/9 (Obese · 비만)" },
+  mcs: [{en:"Normal muscle mass",ko:"정상 근육량"},{en:"Mild muscle loss",ko:"경도 근손실"},{en:"Moderate muscle loss",ko:"중등도 근손실"},{en:"Severe muscle loss",ko:"중증 근손실"}],
+  loc: [{en:"Alert",ko:"명료"},{en:"Depressed / Sopor",ko:"기력 저하 / 기면"},{en:"Stupor",ko:"혼미"},{en:"Coma",ko:"혼수"}],
+  behPhys: [{en:"Calm / Cooperative",ko:"차분함 / 협조적"},{en:"Nervous / Tense",ko:"긴장 / 경직"},{en:"Anxiety / Restlessness",ko:"불안 / 안절부절"},{en:"Defiance (Biting / Scratching)",ko:"방어적 공격성"}],
+  behPath: [{en:"Apathy / Lethargy",ko:"무관심 / 무기력"},{en:"Compulsive movements (Head-pressing / Circling)",ko:"강박 행동"},{en:"Disorientation",ko:"방향감각 상실"},{en:"Convulsions / Seizures",ko:"경련 / 발작"},{en:"Aggression",ko:"병적 공격성"},{en:"Self-mutilation",ko:"자해"}],
+  posLimb: [{en:"Reduced weight-bearing / Lameness",ko:"파행"},{en:"Sitting posture",ko:"후지 약화 앉은 자세"},{en:"Plantigrade",ko:"척행 자세"},{en:"Sternal recumbency",ko:"흉와 자세"},{en:"Lateral recumbency",ko:"횡와 자세"}],
+  posHead: [{en:"Head tilt",ko:"사경"},{en:"Torticollis",ko:"목 비틀림"},{en:"Kyphosis",ko:"척추후만"},{en:"Lordosis",ko:"척추전만"},{en:"Scoliosis",ko:"척추측만"},{en:"Opisthotonos / Decerebrate hypertonia",ko:"후궁반장"}],
+  hydBase: [{en:"Hydrated (<0.5s)",ko:"정상 - 어린 동물"},{en:"Hydrated (≤1s)",ko:"정상 - 노령 동물"},{en:"Dehydrated",ko:"탈수"}],
+  dehydSub: ["<5%", "5%", "6–7%", "8–10%", ">10%"],
+  crt: [{en:"≤ 1s (Normal)",ko:"정상"},{en:"1–2s",ko:"1~2초"},{en:"> 2s (Prolonged)",ko:"지연"}],
+  mmColor: [{en:"Pink",ko:"정상 분홍색"},{en:"Pale",ko:"창백"},{en:"Icteric",ko:"황달"},{en:"Cyanotic",ko:"청색증"},{en:"Hyperemic / Brick-red",ko:"충혈 / 암적색"}],
+  mmMoist: [{en:"Moist",ko:"정상 습윤"},{en:"Dry / Tacky",ko:"건조 / 끈적임"}],
+  mmLesion: [{en:"None",ko:"없음"},{en:"Petechiae",ko:"점상 출혈"},{en:"Ecchymoses",ko:"반상 출혈"},{en:"Ulcers",ko:"궤양"}],
+  murmurGrade: ["Grade I/VI", "Grade II/VI", "Grade III/VI", "Grade IV/VI", "Grade V/VI", "Grade VI/VI"],
+  murmurTiming: [{en:"Systolic",ko:"수축기"},{en:"Diastolic",ko:"이완기"},{en:"Continuous",ko:"연속성"}],
+  murmurPmi: [{en:"Left apex",ko:"좌측 심첨부"},{en:"Left base",ko:"좌측 심기저부"},{en:"Right",ko:"우측"}],
+  heartRhythm: [{en:"Regular",ko:"규칙적"},{en:"Respiratory sinus arrhythmia",ko:"호흡성 동성 부정맥"},{en:"Arrhythmia",ko:"부정맥"},{en:"Gallop rhythm",ko:"분마율"},{en:"Muffled heart sounds",ko:"심음 둔화"}],
+  lungAbn: [{en:"Crackles (Fine / Coarse)",ko:"수포음"},{en:"Wheezes",ko:"천명음"},{en:"Stridor / Stertor",ko:"협착음 / 코골이음"},{en:"Pleural friction rub",ko:"흉막 마찰음"},{en:"Increased / Harsh sounds",ko:"거칠고 증가된 호흡음"},{en:"Decreased / Absent sounds",ko:"호흡음 감소 / 소실"}],
+  lnNodes: [{id:"mand",en:"Mandibular",ko:"하악"},{id:"prescap",en:"Prescapular",ko:"천경"},{id:"axil",en:"Axillary",ko:"액와"},{id:"ing",en:"Superficial inguinal",ko:"천서혜"},{id:"pop",en:"Popliteal",ko:"오금"}],
+  lnTags: [{en:"Firm",ko:"단단함·탄력"},{en:"Hard",ko:"딱딱함"},{en:"Soft",ko:"부드러움"},{en:"Fluctuant",ko:"파동성"},{en:"Painful",ko:"압통"},{en:"Non-painful",ko:"무통"},{en:"Mobile",ko:"유동성"},{en:"Adhered",ko:"유착됨"}],
+  sysList: [
+    { id:"gen", title:"8. General condition (전반 상태)", wnlText:"WNL / Good", groups:[
+      { label:"General & Subcutaneous", items:[
+        {en:"Fair",ko:"보통"},{en:"Poor",ko:"불량"},
+        {en:"Subcutaneous edema",ko:"피하 부종",subs:["Ventral","Limbs","Generalized"]},
+        {en:"Subcutaneous emphysema",ko:"피하기종"},{en:"Palpable mass / Swelling",ko:"촉진되는 종괴/부종"}
+      ]}
+    ]},
+    { id:"skin", title:"9. Skin (피부·피모)", wnlText:"WNL", groups:[
+      { label:"Coat (피모)", items:[
+        {en:"Dull / Dry",ko:"거침·건조"},{en:"Thin coat",ko:"모량 감소"},
+        {en:"Alopecia",ko:"탈모",subs:["Localized","Symmetrical","Multifocal"]},
+        {en:"Broken hairs",ko:"부러진 털"},{en:"Ectoparasites / Flea dirt",ko:"외부기생충·벼룩분변"}
+      ]},
+      { label:"Primary lesions (일차 병변)", items:[
+        {en:"Macule / Patch",ko:"반점"},{en:"Papule / Plaque",ko:"구진·판"},{en:"Pustule",ko:"농포"},
+        {en:"Vesicle / Bulla",ko:"수포"},{en:"Nodule / Tumor",ko:"결절·종양"},{en:"Wheal",ko:"팽진"}
+      ]},
+      { label:"Secondary lesions (이차 병변)", items:[
+        {en:"Erythema",ko:"홍반"},{en:"Scale",ko:"인설"},{en:"Crust",ko:"가피"},{en:"Excoriation",ko:"찰과상"},
+        {en:"Erosion / Ulcer",ko:"미란·궤양"},{en:"Lichenification",ko:"태선화"},{en:"Hyperpigmentation",ko:"과색소침착"},
+        {en:"Comedones",ko:"면포"},{en:"Epidermal collarette",ko:"표피 잔고리"}
+      ]},
+      { label:"기타 (Others)", items:[
+        {en:"Pruritus",ko:"소양감"},{en:"Seborrhea",ko:"지루"},{en:"Abnormal skin odor",ko:"피부 악취"},{en:"Pododermatitis / Nail lesion",ko:"지간염·발톱 병변"}
+      ]}
+    ]},
+    { id:"eent", title:"10. Ear / Eye / Nose / Throat (EENT)", wnlText:"WNL", groups:[
+      { label:"Ear (귀)", items:[
+        {en:"Clean",ko:"깨끗함",isNormItem:true},{en:"Cerumen / Otic discharge",ko:"귀지·이루",subs:["Brown","Purulent"]},
+        {en:"Canal erythema / Stenosis",ko:"외이도 발적·협착"},{en:"Pinna alopecia / Crust",ko:"이개 탈모·가피"},
+        {en:"Othematoma",ko:"이혈종"},{en:"Pain on palpation (Ear)",ko:"귀 통증"}
+      ]},
+      { label:"Eye (눈)", items:[
+        {en:"Clear / Symmetrical",ko:"맑고 대칭",isNormItem:true},{en:"Epiphora / Discharge",ko:"유루·눈곱",subs:["Serous","Mucopurulent"]},
+        {en:"Blepharospasm",ko:"안검경련"},{en:"Conjunctival hyperemia / Chemosis",ko:"결막 충혈·부종"},
+        {en:"Third eyelid protrusion",ko:"제3안검 돌출"},{en:"Corneal opacity / Ulcer",ko:"각막 혼탁·궤양"},
+        {en:"Cataract",ko:"백내장"},{en:"Anisocoria",ko:"동공부동"},{en:"Miosis",ko:"축동"},{en:"Mydriasis",ko:"산동"}
+      ]},
+      { label:"Nose (코)", items:[
+        {en:"Moist & clean",ko:"촉촉하고 깨끗함",isNormItem:true},{en:"Dry / Hyperkeratotic",ko:"비경 건조·과각화"},
+        {en:"Depigmentation",ko:"탈색소"},{en:"Nasal discharge",ko:"비루",subs:["Serous","Mucopurulent","Epistaxis","L","R","Bilateral"]},
+        {en:"Decreased airflow",ko:"비강 기류 감소"}
+      ]},
+      { label:"Throat / Oral (구강·인후)", items:[
+        {en:"Oral WNL",ko:"구강 정상",isNormItem:true},{en:"Dental calculus / Plaque",ko:"치석·치태",subs:["Mild","Moderate","Severe"]},
+        {en:"Gingivitis / Periodontitis",ko:"치은염·치주염"},{en:"Halitosis",ko:"구취"},
+        {en:"Oral ulcer / Mass",ko:"구강 궤양·종괴"},{en:"Ptyalism",ko:"유연·침 흘림"},{en:"Tonsil enlargement",ko:"편도 종대"}
+      ]}
+    ]},
+    { id:"msk", title:"11. Musculoskeletal (근골격계)", wnlText:"WNL", groups:[
+      { label:"Musculoskeletal Findings", items:[
+        {en:"Lameness",ko:"파행",subs:["LF","RF","LH","RH","Weight-bearing","Non-weight-bearing"]},
+        {en:"Muscle atrophy",ko:"근위축"},{en:"Joint effusion / Swelling",ko:"관절 삼출·부종"},
+        {en:"Decreased ROM",ko:"가동범위 감소"},{en:"Crepitation",ko:"염발음"},{en:"Pain on palpation / manipulation",ko:"촉진·신전 통증"},
+        {en:"Patellar luxation",ko:"슬개골 탈구",subs:["Medial","Lateral"]},
+        {en:"Cranial drawer sign (+)",ko:"전방 전위 징후"},{en:"Spinal pain",ko:"척추 압통",subs:["Cervical","Thoracolumbar","Lumbosacral"]}
+      ]}
+    ]},
+    { id:"cv", title:"12. Cardiovascular (심혈관계 추가)", wnlText:"WNL", groups:[
+      { label:"Cardiovascular Findings", items:[
+        {en:"Jugular pulse",ko:"경정맥 박동"},{en:"Jugular distension",ko:"경정맥 팽대"},{en:"Precordial thrill",ko:"심전부 진전"},
+        {en:"Displaced apex beat",ko:"심첨박동 변위"},{en:"Ascites / Fluid wave (+)",ko:"복수"},{en:"Peripheral edema",ko:"말초 부종"}
+      ]}
+    ]},
+    { id:"resp", title:"13. Respiratory (호흡기계 추가)", wnlText:"WNL", groups:[
+      { label:"Respiratory Findings", items:[
+        {en:"Cough",ko:"기침",subs:["Dry","Moist","Honking"]},{en:"Positive tracheal pinch",ko:"기관 압박 기침 양성"},
+        {en:"Sneezing",ko:"재채기"},{en:"Reverse sneezing",ko:"역재채기"},{en:"Stertor",ko:"코골이음"},{en:"Stridor",ko:"협착음"},
+        {en:"Abnormal thoracic percussion",ko:"흉부 타진 이상",subs:["Dull","Hyperresonant"]}
+      ]}
+    ]},
+    { id:"gi", title:"14. Gastrointestinal (소화기계)", wnlText:"WNL", groups:[
+      { label:"Abdomen (복부)", items:[
+        {en:"Soft & non-painful",ko:"부드럽고 무통",isNormItem:true},{en:"Tense abdomen",ko:"복벽 긴장"},
+        {en:"Abdominal pain",ko:"복통",subs:["Cranial","Mid","Caudal","Diffuse"]},
+        {en:"Abdominal distension",ko:"복부 팽만"},{en:"Undulation (+)",ko:"복수 파동"},
+        {en:"Hepatomegaly",ko:"간종대"},{en:"Splenomegaly",ko:"비장종대"},{en:"Palpable abdominal mass",ko:"복강 종괴"},
+        {en:"Fecal impaction",ko:"변비·단단한 변"},{en:"Fluid/gas-filled bowel loops",ko:"가스·액체 저류 장관"},{en:"Increased / Absent borborygmi",ko:"장음 항진/소실"}
+      ]},
+      { label:"Anus / Rectum (항문·직장)", items:[
+        {en:"Normal anal sacs",ko:"항문낭 정상",isNormItem:true},{en:"Impacted / Distended anal sacs",ko:"항문낭 매복·충만"},
+        {en:"Perianal swelling / Fistula",ko:"항문 주위 부종·누공"},{en:"Melena / Hematochezia",ko:"흑색변·혈변"}
+      ]}
+    ]},
+    { id:"ug", title:"15. Urogenital (비뇨생식기계)", wnlText:"WNL", groups:[
+      { label:"Urinary (비뇨기)", items:[
+        {en:"Bladder - Small / Moderate",ko:"방광 작음/중등도",isNormItem:true},{en:"Bladder - Distended / Turgid",ko:"방광 팽만"},
+        {en:"Bladder - Painful / Thickened wall",ko:"방광 압통·벽 비후"},{en:"Kidney - Enlarged / Irregular / Painful",ko:"신장 종대·불규칙·압통",subs:["L","R"]}
+      ]},
+      { label:"Genital / Mammary (생식기·유선)", items:[
+        {en:"Neutered / Spayed",ko:"중성화 완료",isNormItem:true},{en:"Vulvar swelling / Discharge",ko:"외음부 부종·분비물",subs:["Mucoid","Purulent","Hemorrhagic"]},
+        {en:"Preputial discharge",ko:"포피 분비물"},{en:"Testes - Symmetrical in scrotum",ko:"고환 정상 대칭",isNormItem:true},
+        {en:"Cryptorchidism",ko:"잠복고환",subs:["Unilateral","Bilateral"]},{en:"Testicular asymmetry / Mass",ko:"고환 비대칭·종괴"},
+        {en:"Prostatomegaly",ko:"전립선 비대"},{en:"Mammary mass / Nodule",ko:"유선 종괴",subs:["L1","L2","L3","L4","L5","R1","R2","R3","R4","R5"]}
+      ]}
+    ]},
+    { id:"neuro", title:"16. Nervous (신경계 기본 선별)", wnlText:"WNL", groups:[
+      { label:"Neurologic Screening", items:[
+        {en:"Ataxia",ko:"운동실조",subs:["Proprioceptive","Vestibular","Cerebellar"]},{en:"Paresis",ko:"부전마비"},
+        {en:"Paralysis / Plegia",ko:"완전마비",subs:["Tetra","Para","Hemi","Mono"]},
+        {en:"Delayed / Absent knuckling-over",ko:"고유수용성 자세반응 지연/소실",subs:["LF","RF","LH","RH"]},
+        {en:"Delayed / Absent hopping",ko:"깡충뛰기 반응 지연/소실",subs:["LF","RF","LH","RH"]},
+        {en:"Absent menace response",ko:"위협반사 소실",subs:["L","R"]},{en:"Abnormal PLR",ko:"동공대광반사 이상",subs:["L","R"]},
+        {en:"Nystagmus",ko:"안진",subs:["Horizontal","Vertical","Rotatory"]},{en:"Facial asymmetry",ko:"안면 비대칭"},
+        {en:"Abnormal spinal reflex",ko:"척수반사 이상",subs:["Patellar 0","Patellar 1","Patellar 2","Withdrawal 0","Withdrawal 1","Withdrawal 2"]},
+        {en:"Decreased / Absent deep pain",ko:"심부통각 감소/소실"}
+      ]}
+    ]}
+  ]
+};
+
+function defaultPeState() {
+  const sys = {};
+  PE_CFG.sysList.forEach(s => { sys[s.id] = { open: false, wnl: false, items: [], subs: {} }; });
+  return {
+    bcs: null, mcs: null, loc: null, behNormal: false, behList: [], posNormal: false, posList: [],
+    lamenessLimb: [], headTiltDir: null, hydBase: null, dehydSub: [], crt: null,
+    mmColor: null, mmMoist: null, mmLesions: [], heartNormal: false, murmurMode: null,
+    murmurGrade: null, murmurTiming: null, murmurPmi: null, heartRhythm: [],
+    lungNormal: false, lungAbn: [], lnNormal: false, lnAbnOpen: false,
+    lnSizes: { mand: "", prescap: "", axil: "", ing: "", pop: "" }, lnTags: [], sys, note: ""
+  };
+}
+
+function allWnlPeState() {
+  const s = defaultPeState();
+  s.bcs = 5; s.mcs = "Normal muscle mass"; s.loc = "Alert";
+  s.behNormal = true; s.posNormal = true; s.hydBase = "Hydrated (≤1s)";
+  s.crt = "≤ 1s (Normal)"; s.mmColor = "Pink"; s.mmMoist = "Moist"; s.mmLesions = ["None"];
+  s.heartNormal = true; s.lungNormal = true; s.lnNormal = true;
+  PE_CFG.sysList.forEach(sys => { s.sys[sys.id].wnl = true; });
+  return s;
+}
+
+const STORAGE_KEY = "blab_pe_records_v1";
+let state = { tab: "exam", ptId: "", ptName: "", searchKw: "", pe: defaultPeState() };
+let records = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+function summarizePe() {
+  const p = state.pe;
+  const lines = [];
+  let selectedCount = 0;
+
+  const p1Parts = [];
+  if (p.bcs !== null) {
+    const bLbl = p.bcs<=2?"Cachectic":p.bcs===3?"Skinny":p.bcs===4?"Slim":p.bcs===5?"Optimal":p.bcs<=7?"Overweight":"Obese";
+    p1Parts.push(`BCS ${p.bcs}/9 (${bLbl})`); selectedCount++;
+  }
+  if (p.mcs) { p1Parts.push(`MCS: ${p.mcs}`); selectedCount++; }
+  if (p1Parts.length) lines.push(`- Nutrition/Muscle: ${p1Parts.join(" | ")}`);
+
+  const p234Parts = [];
+  if (p.loc) { p234Parts.push(`LOC: ${p.loc}`); selectedCount++; }
+  if (p.behNormal) { p234Parts.push("Behavior: Normal"); selectedCount++; }
+  else if (p.behList.length) { p234Parts.push(`Behavior: ${p.behList.join(", ")}`); selectedCount++; }
+  if (p.posNormal) { p234Parts.push("Posture: Normal"); selectedCount++; }
+  else if (p.posList.length) {
+    const posFormatted = p.posList.map(it => {
+      if (it === "Reduced weight-bearing / Lameness" && p.lamenessLimb.length) return `${it} (${p.lamenessLimb.join("/")})`;
+      if (it === "Head tilt" && p.headTiltDir) return `${it} (${p.headTiltDir})`;
+      return it;
+    });
+    p234Parts.push(`Posture: ${posFormatted.join(", ")}`); selectedCount++;
+  }
+  if (p234Parts.length) lines.push(`- ${p234Parts.join(" | ")}`);
+
+  const p5Parts = [];
+  if (p.hydBase) {
+    const hStr = (p.hydBase === "Dehydrated" && p.dehydSub.length) ? `Dehydrated (${p.dehydSub.join(", ")})` : p.hydBase;
+    p5Parts.push(`Hydration: ${hStr}`); selectedCount++;
+  }
+  if (p.crt) { p5Parts.push(`CRT: ${p.crt}`); selectedCount++; }
+  const mmBits = [];
+  if (p.mmColor) mmBits.push(p.mmColor);
+  if (p.mmMoist) mmBits.push(p.mmMoist);
+  if (p.mmLesions.length) mmBits.push(p.mmLesions.join("/"));
+  if (mmBits.length) { p5Parts.push(`MM: ${mmBits.join(", ")}`); selectedCount++; }
+  if (p5Parts.length) lines.push(`- ${p5Parts.join(" | ")}`);
+
+  const ausParts = [];
+  if (p.heartNormal) { ausParts.push("Heart: Normal heart sounds"); selectedCount++; }
+  else {
+    const hBits = [];
+    if (p.murmurMode === "no") hBits.push("No murmur");
+    if (p.murmurMode === "yes") {
+      const mSub = [p.murmurGrade, p.murmurTiming, p.murmurPmi ? `PMI: ${p.murmurPmi}` : null].filter(Boolean).join(" ");
+      hBits.push(mSub ? `Murmur (${mSub})` : "Murmur");
+    }
+    if (p.heartRhythm.length) hBits.push(p.heartRhythm.join(", "));
+    if (hBits.length) { ausParts.push(`Heart: ${hBits.join(" / ")}`); selectedCount++; }
+  }
+  if (p.lungNormal) { ausParts.push("Lung: Normal bronchovesicular sounds"); selectedCount++; }
+  else if (p.lungAbn.length) { ausParts.push(`Lung: ${p.lungAbn.join(", ")}`); selectedCount++; }
+  if (ausParts.length) lines.push(`- Auscultation: ${ausParts.join(" | ")}`);
+
+  let sumLd = 0;
+  if (p.lnNormal) { lines.push("- Lymph nodes: WNL (Non-enlarged, symmetrical)"); selectedCount++; }
+  else {
+    const sizeBits = [];
+    PE_CFG.lnNodes.forEach(n => {
+      const v = parseFloat(p.lnSizes[n.id]);
+      if (!isNaN(v) && v > 0) { sumLd += v; sizeBits.push(`${n.en} ${v}mm`); }
+    });
+    if (sumLd > 0 || p.lnTags.length || p.lnAbnOpen) {
+      const lnBits = ["Lymphadenomegaly"];
+      if (sumLd > 0) lnBits.push(`Sum of LD: ${sumLd.toFixed(1).replace(/\.0$/, "")}mm (${sizeBits.join(", ")})`);
+      if (p.lnTags.length) lnBits.push(p.lnTags.join(", "));
+      lines.push(`- Lymph nodes: ${lnBits.join(" - ")}`); selectedCount++;
+    }
+  }
+
+  PE_CFG.sysList.forEach(sys => {
+    const st = p.sys[sys.id];
+    const shortTitle = sys.title.replace(/^\d+\.\s*/, "").split(" (")[0];
+    if (st.wnl) { lines.push(`- ${shortTitle}: ${sys.wnlText}`); selectedCount++; }
+    else if (st.items.length) {
+      const formattedItems = st.items.map(en => {
+        const subArr = st.subs[en];
+        return (subArr && subArr.length) ? `${en} (${subArr.join(", ")})` : en;
+      });
+      lines.push(`- ${shortTitle}: ${formattedItems.join(", ")}`); selectedCount++;
+    }
+  });
+
+  if (p.note.trim()) { lines.push(`- Note: ${p.note.trim()}`); selectedCount++; }
+
+  const ptTag = (state.ptId || state.ptName) ? `[${[state.ptId, state.ptName].filter(Boolean).join("/")}] ` : "";
+  const header = `${ptTag}[Physical Examination]`;
+  const emrText = lines.length ? `${header}\n${lines.join("\n")}` : `${header}\n(선택된 항목이 없습니다. 항목을 클릭하거나 [All WNL]을 눌러주세요.)`;
+
+  return { sumLd, selectedCount, hasSelection: lines.length > 0, emrText };
+}
+
+function updatePeFooterAndPreview() {
+  const peSum = summarizePe();
+  document.getElementById("scoreText").textContent = `선택 ${peSum.selectedCount}개 영역`;
+  document.getElementById("mortText").textContent = peSum.hasSelection ? "실시간 EMR 반영됨" : "부분 선택 가능";
+  const tag = document.getElementById("riskTag");
+  tag.textContent = peSum.hasSelection ? "차트 준비됨" : "미선택";
+  tag.classList.toggle("all-ok", peSum.hasSelection);
+
+  const previewEl = document.getElementById("emrPreviewBox");
+  if (previewEl) previewEl.textContent = peSum.emrText;
+}
+
+function render() {
+  document.getElementById("recCnt").textContent = records.length;
+  document.getElementById("tabExam").classList.toggle("active", state.tab === "exam");
+  document.getElementById("tabHist").classList.toggle("active", state.tab === "hist");
+
+  const container = document.getElementById("mainContainer");
+  const bottomBar = document.getElementById("bottomBar");
+
+  if (state.tab === "hist") {
+    bottomBar.style.display = "none";
+    const filtered = records.filter(r =>
+      (r.ptId || "").toLowerCase().includes(state.searchKw.toLowerCase()) ||
+      (r.ptName || "").toLowerCase().includes(state.searchKw.toLowerCase())
+    );
+    let html = `
+      <div class="hist-toolbar">
+        <input class="hist-search" id="histSearchInput" type="text" placeholder="환자번호 또는 이름 검색..." value="${state.searchKw}" />
+        <button class="hist-csv" id="exportCsvBtn">CSV 내보내기</button>
+      </div>
+    `;
+    if (!filtered.length) {
+      html += `<div class="row-card" style="justify-content:center; color:#8b95a1; padding:30px;">저장된 신체검사 기록이 없습니다.</div>`;
+    } else {
+      html += filtered.map(r => `
+        <div class="hist-card" data-uid="${r.uid}">
+          <div class="hist-info">
+            <div class="hist-title">${[r.ptId ? "#"+r.ptId : "", r.ptName || "미기재 환자"].filter(Boolean).join(" ")}</div>
+            <div class="hist-sub">${r.summaryLine}</div>
+            <div class="hist-sub" style="font-size:11px;">${r.timestamp}</div>
+          </div>
+          <button class="hist-del" data-del="${r.uid}">삭제</button>
+        </div>
+      `).join("");
+    }
+    container.innerHTML = html;
+    document.getElementById("histSearchInput").addEventListener("input", e => { state.searchKw = e.target.value; render(); });
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      if (!records.length) return alert("내보낼 기록이 없습니다.");
+      const header = ["저장시각", "환자번호", "환자이름", "요약", "EMR차트내용"];
+      const rows = records.map(r => [r.timestamp, r.ptId, r.ptName, `"${(r.summaryLine || "").replace(/"/g, '""')}"`, `"${(r.details || "").replace(/"/g, '""')}"`].join(","));
+      const csv = "\uFEFF" + [header.join(","), ...rows].join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = `BLab_PE_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+    });
+    container.querySelectorAll(".hist-card").forEach(el => el.addEventListener("click", e => {
+      if (e.target.dataset.del) return;
+      const rec = records.find(x => x.uid === el.dataset.uid);
+      if (!rec) return;
+      state.tab = "exam"; state.ptId = rec.ptId || ""; state.ptName = rec.ptName || "";
+      state.pe = JSON.parse(JSON.stringify(rec.peState));
+      render();
+    }));
+    container.querySelectorAll(".hist-del").forEach(btn => btn.addEventListener("click", e => {
+      e.stopPropagation();
+      records = records.filter(x => x.uid !== btn.dataset.del);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      render();
+    }));
+    return;
+  }
+
+  bottomBar.style.display = "block";
+  const p = state.pe;
+  const peSum = summarizePe();
+  const showMurmurDetail = p.murmurMode === "yes";
+  const showHeartSub = !p.heartNormal && (p.murmurMode !== null || p.heartRhythm.length > 0 || p._heartOpen);
+  const showLungSub = !p.lungNormal && (p.lungAbn.length > 0 || p._lungOpen);
+  const showLnSub = !p.lnNormal && (p.lnAbnOpen || peSum.sumLd > 0 || p.lnTags.length > 0);
+
+  const part2Html = PE_CFG.sysList.map(sys => {
+    const st = p.sys[sys.id];
+    const statusText = st.wnl ? sys.wnlText : (st.items.length ? st.items.join(", ") : "미선택 (클릭하여 펼치기)");
+    const cardClass = st.wnl ? "has-wnl" : (st.items.length ? "has-abn" : "");
+    const statusClass = st.wnl ? "wnl" : (st.items.length ? "abn" : "");
+
+    let bodyHtml = "";
+    if (st.open) {
+      bodyHtml = `<div class="acc-body">` + sys.groups.map(grp => {
+        const btns = grp.items.map(it => {
+          const isSel = !st.wnl && st.items.includes(it.en);
+          return `<button type="button" class="pe-btn ${it.isNormItem ? "norm-btn" : ""} ${isSel ? "selected" : ""}" data-sys="${sys.id}" data-sitem="${it.en}">${it.en} <span class="ko">(${it.ko})</span></button>`;
+        }).join("");
+        const subPanels = grp.items.filter(it => it.subs && !st.wnl && st.items.includes(it.en)).map(it => {
+          const chosenSubs = st.subs[it.en] || [];
+          return `
+            <div class="pe-micro-row">
+              <span class="pe-micro-title">${it.en} 세부:</span>
+              <div class="pe-micro-btns">
+                ${it.subs.map(sub => `<button type="button" class="pe-micro-btn ${chosenSubs.includes(sub) ? "selected" : ""}" data-sys="${sys.id}" data-subparent="${it.en}" data-subval="${sub}">${sub}</button>`).join("")}
+              </div>
+            </div>
+          `;
+        }).join("");
+        return `<div class="pe-sub-label"><span>${grp.label}</span></div><div class="pe-wrap">${btns}</div>${subPanels}`;
+      }).join("") + `</div>`;
+    }
+    return `
+      <div class="acc-card ${cardClass}">
+        <div class="acc-head" data-acctoggle="${sys.id}">
+          <div class="acc-title-wrap">
+            <div class="acc-title">${sys.title}</div>
+            <div class="acc-status ${statusClass}">${statusText}</div>
+          </div>
+          <div class="acc-actions">
+            <button type="button" class="acc-wnl-chip ${st.wnl ? "selected" : ""}" data-syswnl="${sys.id}">WNL</button>
+            <span class="acc-arrow">${st.open ? "▲" : "▼"}</span>
+          </div>
+        </div>
+        ${bodyHtml}
+      </div>
+    `;
+  }).join("");
+
+  container.innerHTML = `
+    <div class="patient-row">
+      <div class="row-card"><span class="row-label">번호</span><input class="row-input" id="inPtId" type="text" placeholder="차트번호" value="${state.ptId}" /></div>
+      <div class="row-card"><span class="row-label">이름</span><input class="row-input" id="inPtName" type="text" placeholder="환자이름" value="${state.ptName}" /></div>
+    </div>
+
+    <div class="pe-preset-bar">
+      <button type="button" class="btn-all-wnl" id="allWnlBtn">✨ All WNL (전체 정상)</button>
+      <button type="button" class="btn-pe-clear" id="topClearBtn">↺ 선택 초기화</button>
+    </div>
+
+    <div class="part-banner">
+      <span>Part 1. 일반 인상 & 일반 신체검사</span>
+      <span style="font-size:11px;font-weight:600;">다시 누르면 해제</span>
+    </div>
+
+    <!-- 1. 영양 및 근육 상태 -->
+    <div class="item-card">
+      <div class="item-top"><span class="item-name">1. 영양 및 근육 상태 (Nutrition & Muscle)</span><span class="item-pts">${p.bcs ? `BCS ${p.bcs}/9` : "미선택"}</span></div>
+      <div class="pe-sub-label"><span>BCS (신체충실지수 · 단일)</span><span class="pe-sub-hint">${p.bcs ? PE_CFG.bcsDesc[p.bcs] : ""}</span></div>
+      <div class="pe-bcs-grid">${[1,2,3,4,5,6,7,8,9].map(n => `<button type="button" class="pe-bcs-btn ${p.bcs === n ? "selected" : ""}" data-bcs="${n}">${n}</button>`).join("")}</div>
+      <div class="pe-sub-label"><span>MCS (근육상태점수 · 단일)</span></div>
+      <div class="pe-grid-2">${PE_CFG.mcs.map(m => `<button type="button" class="pe-btn ${m.en === "Normal muscle mass" ? "norm-btn" : ""} ${p.mcs === m.en ? "selected" : ""}" data-mcs="${m.en}">${m.en} <span class="ko">(${m.ko})</span></button>`).join("")}</div>
+    </div>
+
+    <!-- 2. 의식 -->
+    <div class="item-card">
+      <div class="item-top"><span class="item-name">2. 의식 (Level of Consciousness)</span><span class="item-pts">${p.loc || "미선택"}</span></div>
+      <div class="pe-grid-2">${PE_CFG.loc.map(l => `<button type="button" class="pe-btn ${l.en === "Alert" ? "norm-btn" : ""} ${p.loc === l.en ? "selected" : ""}" data-loc="${l.en}">${l.en} <span class="ko">(${l.ko})</span></button>`).join("")}</div>
+    </div>
+
+    <!-- 3. 행동 -->
+    <div class="item-card">
+      <div class="item-top"><span class="item-name">3. 행동 (Behavior)</span><span class="item-pts">${p.behNormal ? "Normal" : (p.behList.length ? p.behList.length + "개 선택" : "미선택")}</span></div>
+      <button type="button" class="pe-btn norm-btn ${p.behNormal ? "selected" : ""}" id="behNormBtn">Normal <span class="ko">(정상)</span></button>
+      <div class="pe-sub-label"><span>Physiologic (생리적 반응 · 다중)</span></div>
+      <div class="pe-grid-2">${PE_CFG.behPhys.map(b => `<button type="button" class="pe-btn warn-btn ${!p.behNormal && p.behList.includes(b.en) ? "selected" : ""}" data-beh="${b.en}">${b.en} <span class="ko">(${b.ko})</span></button>`).join("")}</div>
+      <div class="pe-sub-label"><span>Pathologic (병적 행동 · 다중)</span></div>
+      <div class="pe-grid-2">${PE_CFG.behPath.map(b => `<button type="button" class="pe-btn ${!p.behNormal && p.behList.includes(b.en) ? "selected" : ""}" data-beh="${b.en}">${b.en} <span class="ko">(${b.ko})</span></button>`).join("")}</div>
+    </div>
+
+    <!-- 4. 자세 -->
+    <div class="item-card">
+      <div class="item-top"><span class="item-name">4. 자세 (Posture)</span><span class="item-pts">${p.posNormal ? "Normal" : (p.posList.length ? p.posList.length + "개 선택" : "미선택")}</span></div>
+      <button type="button" class="pe-btn norm-btn ${p.posNormal ? "selected" : ""}" id="posNormBtn">Normal <span class="ko">(정상)</span></button>
+      <div class="pe-sub-label"><span>사지 / 기립 (다중)</span></div>
+      <div class="pe-grid-2">${PE_CFG.posLimb.map(item => `<button type="button" class="pe-btn ${!p.posNormal && p.posList.includes(item.en) ? "selected" : ""}" data-pos="${item.en}">${item.en} <span class="ko">(${item.ko})</span></button>`).join("")}</div>
+      ${!p.posNormal && p.posList.includes("Reduced weight-bearing / Lameness") ? `<div class="pe-sub-box"><div class="pe-sub-label"><span>파행 다리 하위 선택 (다중)</span></div><div class="pe-grid-4">${["LF","RF","LH","RH"].map(code => `<button type="button" class="pe-btn ${p.lamenessLimb.includes(code) ? "selected" : ""}" data-limb="${code}">${code}</button>`).join("")}</div></div>` : ""}
+      <div class="pe-sub-label"><span>머리 / 척추 (다중)</span></div>
+      <div class="pe-grid-2">${PE_CFG.posHead.map(item => `<button type="button" class="pe-btn ${!p.posNormal && p.posList.includes(item.en) ? "selected" : ""}" data-pos="${item.en}">${item.en} <span class="ko">(${item.ko})</span></button>`).join("")}</div>
+      ${!p.posNormal && p.posList.includes("Head tilt") ? `<div class="pe-sub-box"><div class="pe-sub-label"><span>Head tilt (사경) 방향</span></div><div class="pe-grid-2"><button type="button" class="pe-btn ${p.headTiltDir === "L" ? "selected" : ""}" data-tilt="L">L (좌측)</button><button type="button" class="pe-btn ${p.headTiltDir === "R" ? "selected" : ""}" data-tilt="R">R (우측)</button></div></div>` : ""}
+    </div>
+
+    <!-- 5. 수화 & CRT & 점막 -->
+    <div class="item-card">
+      <div class="item-top"><span class="item-name">5. 수화 & CRT & 점막 (Hydration / CRT / MM)</span></div>
+      <div class="pe-sub-label"><span>수화상태 (Hydration & Skin turgor · 단일)</span></div>
+      <div class="pe-grid-3">${PE_CFG.hydBase.map(h => `<button type="button" class="pe-btn ${h.en !== "Dehydrated" ? "norm-btn" : ""} ${p.hydBase === h.en ? "selected" : ""}" data-hyd="${h.en}">${h.en}<br><span class="ko">(${h.ko})</span></button>`).join("")}</div>
+      ${p.hydBase === "Dehydrated" ? `<div class="pe-sub-box"><div class="pe-sub-label"><span>탈수율 하위 선택</span></div><div class="pe-grid-5">${PE_CFG.dehydSub.map(d => `<button type="button" class="pe-btn ${p.dehydSub.includes(d) ? "selected" : ""}" data-dehyd="${d}">${d}</button>`).join("")}</div></div>` : ""}
+      <div class="pe-sub-label"><span>CRT (모세혈관 재충만 시간 · 단일)</span></div>
+      <div class="pe-grid-3">${PE_CFG.crt.map(c => `<button type="button" class="pe-btn ${c.en === "≤ 1s (Normal)" ? "norm-btn" : ""} ${p.crt === c.en ? "selected" : ""}" data-crt="${c.en}">${c.en} <span class="ko">(${c.ko})</span></button>`).join("")}</div>
+      <div class="pe-sub-label"><span>Mucous membrane - Color (단일)</span></div>
+      <div class="pe-wrap">${PE_CFG.mmColor.map(c => `<button type="button" style="flex:1 1 30%;" class="pe-btn ${c.en === "Pink" ? "norm-btn" : ""} ${p.mmColor === c.en ? "selected" : ""}" data-mmcol="${c.en}">${c.en} <span class="ko">(${c.ko})</span></button>`).join("")}</div>
+      <div class="pe-sub-label"><span>Mucous membrane - Moisture (단일)</span></div>
+      <div class="pe-grid-2">${PE_CFG.mmMoist.map(m => `<button type="button" class="pe-btn ${m.en === "Moist" ? "norm-btn" : ""} ${p.mmMoist === m.en ? "selected" : ""}" data-mmmoist="${m.en}">${m.en} <span class="ko">(${m.ko})</span></button>`).join("")}</div>
+      <div class="pe-sub-label"><span>Mucous membrane - Lesions (다중)</span></div>
+      <div class="pe-grid-4">${PE_CFG.mmLesion.map(l => `<button type="button" class="pe-btn ${l.en === "None" ? "norm-btn" : ""} ${p.mmLesions.includes(l.en) ? "selected" : ""}" data-mmles="${l.en}">${l.en}<br><span class="ko">(${l.ko})</span></button>`).join("")}</div>
+    </div>
+
+    <!-- 6. 청진 -->
+    <div class="item-card">
+      <div class="item-top"><span class="item-name">6. 청진 (Auscultation)</span></div>
+      <div class="pe-sub-label"><span>Heart (심장)</span></div>
+      <div class="pe-grid-2">
+        <button type="button" class="pe-btn norm-btn ${p.heartNormal ? "selected" : ""}" id="heartNormBtn">Normal heart sounds <span class="ko">(정상 심음)</span></button>
+        <button type="button" class="pe-btn ${showHeartSub ? "selected" : ""}" id="heartAbnBtn">세부 선택 (심잡음/리듬)</button>
+      </div>
+      ${showHeartSub ? `
+        <div class="pe-sub-box">
+          <div class="pe-sub-label"><span>Murmur (심잡음)</span></div>
+          <div class="pe-grid-2">
+            <button type="button" class="pe-btn ${p.murmurMode === "no" ? "selected" : ""}" data-mur="no">No murmur <span class="ko">(심잡음 없음)</span></button>
+            <button type="button" class="pe-btn ${p.murmurMode === "yes" ? "selected" : ""}" data-mur="yes">Murmur <span class="ko">(심잡음 있음)</span></button>
+          </div>
+          ${showMurmurDetail ? `
+            <div class="pe-sub-label"><span>Grade</span></div>
+            <div class="pe-grid-3">${PE_CFG.murmurGrade.map(g => `<button type="button" class="pe-btn ${p.murmurGrade === g ? "selected" : ""}" data-mgrade="${g}">${g}</button>`).join("")}</div>
+            <div class="pe-sub-label"><span>Timing</span></div>
+            <div class="pe-grid-3">${PE_CFG.murmurTiming.map(t => `<button type="button" class="pe-btn ${p.murmurTiming === t.en ? "selected" : ""}" data-mtiming="${t.en}">${t.en} <span class="ko">(${t.ko})</span></button>`).join("")}</div>
+            <div class="pe-sub-label"><span>PMI (최강점)</span></div>
+            <div class="pe-grid-3">${PE_CFG.murmurPmi.map(pm => `<button type="button" class="pe-btn ${p.murmurPmi === pm.en ? "selected" : ""}" data-mpmi="${pm.en}">${pm.en} <span class="ko">(${pm.ko})</span></button>`).join("")}</div>
+          ` : ""}
+          <div class="pe-sub-label"><span>리듬 / 심음 (다중)</span></div>
+          <div class="pe-wrap">${PE_CFG.heartRhythm.map(r => `<button type="button" style="flex:1 1 45%;" class="pe-btn ${p.heartRhythm.includes(r.en) ? "selected" : ""}" data-hrhy="${r.en}">${r.en} <span class="ko">(${r.ko})</span></button>`).join("")}</div>
+        </div>
+      ` : ""}
+      <div class="pe-sub-label"><span>Lung (폐)</span></div>
+      <div class="pe-grid-2">
+        <button type="button" class="pe-btn norm-btn ${p.lungNormal ? "selected" : ""}" id="lungNormBtn">Normal bronchovesicular sounds <span class="ko">(정상)</span></button>
+        <button type="button" class="pe-btn ${showLungSub ? "selected" : ""}" id="lungAbnBtn">이상 호흡음 선택</button>
+      </div>
+      ${showLungSub ? `<div class="pe-sub-box"><div class="pe-sub-label"><span>이상 호흡음 (다중)</span></div><div class="pe-grid-2">${PE_CFG.lungAbn.map(l => `<button type="button" class="pe-btn ${p.lungAbn.includes(l.en) ? "selected" : ""}" data-labn="${l.en}">${l.en} <span class="ko">(${l.ko})</span></button>`).join("")}</div></div>` : ""}
+    </div>
+
+    <!-- 7. 표재성 림프절 -->
+    <div class="item-card">
+      <div class="item-top"><span class="item-name">7. 표재성 림프절 (Superficial Lymph Nodes)</span><span class="item-pts" id="sumLdBadge">${peSum.sumLd > 0 ? "Sum of LD: " + peSum.sumLd.toFixed(1).replace(/\.0$/, "") + "mm" : ""}</span></div>
+      <div class="pe-grid-2">
+        <button type="button" class="pe-btn norm-btn ${p.lnNormal ? "selected" : ""}" id="lnNormBtn">WNL <span class="ko">(정상 범위)</span></button>
+        <button type="button" class="pe-btn ${showLnSub ? "selected" : ""}" id="lnAbnBtn">Lymphadenomegaly <span class="ko">(종대)</span></button>
+      </div>
+      ${showLnSub ? `
+        <div class="pe-sub-box">
+          <div class="pe-sub-label"><span>부위별 장경 (LD, mm → 자동 합산)</span></div>
+          ${PE_CFG.lnNodes.map(n => `<div class="ln-row"><span class="ln-name">${n.en} <span style="font-size:11px;color:#8b95a1;">(${n.ko})</span></span><div class="ln-input-wrap"><input class="ln-input" type="number" step="0.1" inputmode="decimal" placeholder="0" data-lnid="${n.id}" value="${p.lnSizes[n.id]}" /><span class="ln-unit">mm</span></div></div>`).join("")}
+          <div class="pe-sub-label"><span>성상 태그 (다중)</span></div>
+          <div class="pe-grid-4">${PE_CFG.lnTags.map(t => `<button type="button" class="pe-btn ${p.lnTags.includes(t.en) ? "selected" : ""}" data-lntag="${t.en}">${t.en}<br><span class="ko">(${t.ko})</span></button>`).join("")}</div>
+        </div>
+      ` : ""}
+    </div>
+
+    <div class="part-banner">
+      <span>Part 2. 계통별 진찰 (Specific Examination)</span>
+      <span style="font-size:11px;font-weight:600;">WNL 또는 클릭해 펼치기</span>
+    </div>
+
+    ${part2Html}
+
+    <div class="item-card">
+      <div class="item-top"><span class="item-name">추가 메모 & EMR 차트 출력창</span></div>
+      <input class="pe-note-input" id="peNoteInput" type="text" placeholder="기타 추가 소견 입력 (선택 시 EMR에 자동 포함)" value="${p.note}" />
+      <div class="emr-preview" id="emrPreviewBox">${peSum.emrText}</div>
+    </div>
+  `;
+
+  document.getElementById("inPtId").addEventListener("input", e => { state.ptId = e.target.value; updatePeFooterAndPreview(); });
+  document.getElementById("inPtName").addEventListener("input", e => { state.ptName = e.target.value; updatePeFooterAndPreview(); });
+  document.getElementById("allWnlBtn").addEventListener("click", () => { state.pe = allWnlPeState(); render(); });
+  document.getElementById("topClearBtn").addEventListener("click", () => { state.pe = defaultPeState(); render(); });
+
+  container.querySelectorAll("[data-bcs]").forEach(b => b.addEventListener("click", () => { const n = Number(b.dataset.bcs); p.bcs = (p.bcs === n) ? null : n; render(); }));
+  container.querySelectorAll("[data-mcs]").forEach(b => b.addEventListener("click", () => { p.mcs = (p.mcs === b.dataset.mcs) ? null : b.dataset.mcs; render(); }));
+  container.querySelectorAll("[data-loc]").forEach(b => b.addEventListener("click", () => { p.loc = (p.loc === b.dataset.loc) ? null : b.dataset.loc; render(); }));
+
+  document.getElementById("behNormBtn").addEventListener("click", () => { p.behNormal = !p.behNormal; if (p.behNormal) p.behList = []; render(); });
+  container.querySelectorAll("[data-beh]").forEach(b => b.addEventListener("click", () => {
+    p.behNormal = false; const val = b.dataset.beh;
+    p.behList = p.behList.includes(val) ? p.behList.filter(x => x !== val) : [...p.behList, val];
+    render();
+  }));
+
+  document.getElementById("posNormBtn").addEventListener("click", () => { p.posNormal = !p.posNormal; if (p.posNormal) { p.posList = []; p.lamenessLimb = []; p.headTiltDir = null; } render(); });
+  container.querySelectorAll("[data-pos]").forEach(b => b.addEventListener("click", () => {
+    p.posNormal = false; const val = b.dataset.pos;
+    p.posList = p.posList.includes(val) ? p.posList.filter(x => x !== val) : [...p.posList, val];
+    render();
+  }));
+  container.querySelectorAll("[data-limb]").forEach(b => b.addEventListener("click", () => { const c = b.dataset.limb; p.lamenessLimb = p.lamenessLimb.includes(c) ? p.lamenessLimb.filter(x => x !== c) : [...p.lamenessLimb, c]; render(); }));
+  container.querySelectorAll("[data-tilt]").forEach(b => b.addEventListener("click", () => { p.headTiltDir = (p.headTiltDir === b.dataset.tilt) ? null : b.dataset.tilt; render(); }));
+
+  container.querySelectorAll("[data-hyd]").forEach(b => b.addEventListener("click", () => { p.hydBase = (p.hydBase === b.dataset.hyd) ? null : b.dataset.hyd; if (p.hydBase !== "Dehydrated") p.dehydSub = []; render(); }));
+  container.querySelectorAll("[data-dehyd]").forEach(b => b.addEventListener("click", () => { const val = b.dataset.dehyd; p.dehydSub = p.dehydSub.includes(val) ? p.dehydSub.filter(x => x !== val) : [...p.dehydSub, val]; render(); }));
+  container.querySelectorAll("[data-crt]").forEach(b => b.addEventListener("click", () => { p.crt = (p.crt === b.dataset.crt) ? null : b.dataset.crt; render(); }));
+  container.querySelectorAll("[data-mmcol]").forEach(b => b.addEventListener("click", () => { p.mmColor = (p.mmColor === b.dataset.mmcol) ? null : b.dataset.mmcol; render(); }));
+  container.querySelectorAll("[data-mmmoist]").forEach(b => b.addEventListener("click", () => { p.mmMoist = (p.mmMoist === b.dataset.mmmoist) ? null : b.dataset.mmmoist; render(); }));
+  container.querySelectorAll("[data-mmles]").forEach(b => b.addEventListener("click", () => {
+    const val = b.dataset.mmles;
+    if (val === "None") p.mmLesions = p.mmLesions.includes("None") ? [] : ["None"];
+    else { let next = p.mmLesions.filter(x => x !== "None"); next = next.includes(val) ? next.filter(x => x !== val) : [...next, val]; p.mmLesions = next; }
+    render();
+  }));
+
+  document.getElementById("heartNormBtn").addEventListener("click", () => { p.heartNormal = !p.heartNormal; if (p.heartNormal) { p._heartOpen = false; p.murmurMode = null; p.murmurGrade = null; p.murmurTiming = null; p.murmurPmi = null; p.heartRhythm = []; } render(); });
+  document.getElementById("heartAbnBtn").addEventListener("click", () => { p.heartNormal = false; p._heartOpen = !p._heartOpen; if (!p._heartOpen) { p.murmurMode = null; p.murmurGrade = null; p.murmurTiming = null; p.murmurPmi = null; p.heartRhythm = []; } render(); });
+  container.querySelectorAll("[data-mur]").forEach(b => b.addEventListener("click", () => { p.murmurMode = (p.murmurMode === b.dataset.mur) ? null : b.dataset.mur; if (p.murmurMode !== "yes") { p.murmurGrade = null; p.murmurTiming = null; p.murmurPmi = null; } render(); }));
+  container.querySelectorAll("[data-mgrade]").forEach(b => b.addEventListener("click", () => { p.murmurGrade = (p.murmurGrade === b.dataset.mgrade) ? null : b.dataset.mgrade; render(); }));
+  container.querySelectorAll("[data-mtiming]").forEach(b => b.addEventListener("click", () => { p.murmurTiming = (p.murmurTiming === b.dataset.mtiming) ? null : b.dataset.mtiming; render(); }));
+  container.querySelectorAll("[data-mpmi]").forEach(b => b.addEventListener("click", () => { p.murmurPmi = (p.murmurPmi === b.dataset.mpmi) ? null : b.dataset.mpmi; render(); }));
+  container.querySelectorAll("[data-hrhy]").forEach(b => b.addEventListener("click", () => { const val = b.dataset.hrhy; p.heartRhythm = p.heartRhythm.includes(val) ? p.heartRhythm.filter(x => x !== val) : [...p.heartRhythm, val]; render(); }));
+
+  document.getElementById("lungNormBtn").addEventListener("click", () => { p.lungNormal = !p.lungNormal; if (p.lungNormal) { p._lungOpen = false; p.lungAbn = []; } render(); });
+  document.getElementById("lungAbnBtn").addEventListener("click", () => { p.lungNormal = false; p._lungOpen = !p._lungOpen; if (!p._lungOpen) p.lungAbn = []; render(); });
+  container.querySelectorAll("[data-labn]").forEach(b => b.addEventListener("click", () => { const val = b.dataset.labn; p.lungAbn = p.lungAbn.includes(val) ? p.lungAbn.filter(x => x !== val) : [...p.lungAbn, val]; render(); }));
+
+  document.getElementById("lnNormBtn").addEventListener("click", () => { p.lnNormal = !p.lnNormal; if (p.lnNormal) { p.lnAbnOpen = false; p.lnSizes = { mand:"",prescap:"",axil:"",ing:"",pop:"" }; p.lnTags = []; } render(); });
+  document.getElementById("lnAbnBtn").addEventListener("click", () => { p.lnNormal = false; p.lnAbnOpen = !p.lnAbnOpen; if (!p.lnAbnOpen) { p.lnSizes = { mand:"",prescap:"",axil:"",ing:"",pop:"" }; p.lnTags = []; } render(); });
+  container.querySelectorAll("[data-lnid]").forEach(inp => inp.addEventListener("input", e => {
+    p.lnSizes[inp.dataset.lnid] = e.target.value;
+    const updated = summarizePe();
+    const badge = document.getElementById("sumLdBadge");
+    if (badge) badge.textContent = updated.sumLd > 0 ? `Sum of LD: ${updated.sumLd.toFixed(1).replace(/\.0$/, "")}mm` : "";
+    updatePeFooterAndPreview();
+  }));
+  container.querySelectorAll("[data-lntag]").forEach(b => b.addEventListener("click", () => { const val = b.dataset.lntag; p.lnTags = p.lnTags.includes(val) ? p.lnTags.filter(x => x !== val) : [...p.lnTags, val]; render(); }));
+
+  container.querySelectorAll("[data-acctoggle]").forEach(hd => hd.addEventListener("click", e => {
+    if (e.target.dataset.syswnl) return;
+    const id = hd.dataset.acctoggle; p.sys[id].open = !p.sys[id].open; render();
+  }));
+  container.querySelectorAll("[data-syswnl]").forEach(btn => btn.addEventListener("click", e => {
+    e.stopPropagation();
+    const id = btn.dataset.syswnl; p.sys[id].wnl = !p.sys[id].wnl;
+    if (p.sys[id].wnl) { p.sys[id].items = []; p.sys[id].subs = {}; }
+    render();
+  }));
+  container.querySelectorAll("[data-sitem]").forEach(btn => btn.addEventListener("click", () => {
+    const id = btn.dataset.sys; const en = btn.dataset.sitem; const st = p.sys[id];
+    st.wnl = false;
+    if (st.items.includes(en)) { st.items = st.items.filter(x => x !== en); delete st.subs[en]; }
+    else { st.items = [...st.items, en]; }
+    render();
+  }));
+  container.querySelectorAll("[data-subval]").forEach(btn => btn.addEventListener("click", () => {
+    const id = btn.dataset.sys; const parent = btn.dataset.subparent; const val = btn.dataset.subval;
+    const cur = p.sys[id].subs[parent] || [];
+    p.sys[id].subs[parent] = cur.includes(val) ? cur.filter(x => x !== val) : [...cur, val];
+    render();
+  }));
+
+  document.getElementById("peNoteInput").addEventListener("input", e => { p.note = e.target.value; updatePeFooterAndPreview(); });
+  updatePeFooterAndPreview();
+}
+
+document.getElementById("tabExam").addEventListener("click", () => { state.tab = "exam"; render(); });
+document.getElementById("tabHist").addEventListener("click", () => { state.tab = "hist"; render(); });
+document.getElementById("resetBtn").addEventListener("click", () => { state.pe = defaultPeState(); state.ptId = ""; state.ptName = ""; render(); });
+
+document.getElementById("saveBtn").addEventListener("click", () => {
+  const peSum = summarizePe();
+  if (!peSum.hasSelection) return alert("저장할 신체검사 항목을 먼저 선택해 주세요.");
+  const now = new Date();
+  const ts = `${now.getMonth()+1}/${now.getDate()} ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+  records.unshift({
+    uid: String(Date.now()), timestamp: ts, ptId: state.ptId.trim(), ptName: state.ptName.trim(),
+    summaryLine: `🩺 PE · ${peSum.selectedCount}개 영역 기록됨`,
+    details: peSum.emrText.replace(/\n/g, " "), peState: JSON.parse(JSON.stringify(state.pe))
+  });
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+  render();
+  const b = document.getElementById("saveBtn");
+  b.textContent = "✓ 저장완료";
+  setTimeout(() => b.textContent = "💾 기록 저장", 1100);
+});
+
+document.getElementById("copyBtn").addEventListener("click", () => {
+  navigator.clipboard.writeText(summarizePe().emrText).then(() => {
+    const b = document.getElementById("copyBtn");
+    b.textContent = "✓ 복사됨";
+    setTimeout(() => b.textContent = "📋 EMR 복사", 1100);
+  });
+});
+
+render();
+</script>
+</body>
+</html>
