@@ -223,7 +223,7 @@
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 11px;
-    padding: 10px 12px;
+    padding: 10px 11px;
     display: flex;
     flex-direction: column;
     gap: 7px;
@@ -237,30 +237,52 @@
   .item-unit { font-size: 11px; color: var(--muted); font-weight: 500; }
   .item-pts { font-size: 12.5px; font-weight: 800; color: var(--blue); }
 
+  /* 칸 사이즈 통일 그리드 (5칸/4칸/3칸 동일 너비 & 동일 높이) */
   .chip-group {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
+    display: grid;
+    grid-template-columns: repeat(var(--cols, 5), minmax(0, 1fr));
+    gap: 4px;
   }
   .chip {
-    flex: 1 1 auto;
-    min-width: calc(33.33% - 5px);
+    width: 100%;
+    min-height: 46px;
     border: 1px solid var(--border);
     background: #f9fafb;
     border-radius: 8px;
-    padding: 6.5px 5px;
-    font-size: 11.5px;
-    font-weight: 600;
+    padding: 5px 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
     color: #4e5968;
     text-align: center;
     cursor: pointer;
     transition: 0.1s;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+  .chip-val {
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.15;
+  }
+  .chip-pt {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+    line-height: 1;
   }
   .chip.selected {
     background: var(--blue-soft);
     border-color: var(--blue);
     color: var(--blue);
-    font-weight: 700;
+  }
+  .chip.selected .chip-val {
+    font-weight: 800;
+  }
+  .chip.selected .chip-pt {
+    color: var(--blue);
   }
 
   /* 하단 고정 결과 & 중증도 판정 바 */
@@ -750,10 +772,11 @@ function renderView() {
           <div><span class="item-name">${it.name}</span> <span class="item-unit">[${state.unit === "conv" ? it.unitConv : it.unitSi}]</span></div>
           <span class="item-pts">+${selOpt.pts}점</span>
         </div>
-        <div class="chip-group">
+        <div class="chip-group" style="--cols: ${it.opts.length}">
           ${it.opts.map((o, i) => `
             <button type="button" class="chip ${i === selIdx ? "selected" : ""}" data-id="${it.id}" data-idx="${i}">
-              ${state.unit === "conv" ? o.conv : o.si} (+${o.pts})
+              <span class="chip-val">${state.unit === "conv" ? o.conv : o.si}</span>
+              <span class="chip-pt">+${o.pts}</span>
             </button>
           `).join("")}
         </div>
