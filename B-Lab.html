@@ -49,6 +49,11 @@
     align-items: center;
     gap: 12px;
   }
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
   .menu-btn {
     border: none;
     background: transparent;
@@ -62,6 +67,25 @@
     font-size: 16px;
     font-weight: 700;
     color: var(--blue);
+  }
+  .refresh-pill {
+    border: 1px solid var(--border);
+    background: #f9fafb;
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #4e5968;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.25s ease;
+  }
+  .refresh-pill:active {
+    background: #e5e8eb;
+    transform: rotate(180deg);
   }
   .unit-pill {
     border: 1px solid var(--border);
@@ -397,7 +421,10 @@
     <button class="menu-btn" id="openMenuBtn">☰</button>
     <span class="page-title" id="headerTitle">🍎 APPLE Score</span>
   </div>
-  <button class="unit-pill" id="unitToggleBtn">일반단위 (mg/dL)</button>
+  <div class="topbar-right">
+    <button class="refresh-pill" id="forceRefreshBtn" title="최신 버전 새로고침">↻</button>
+    <button class="unit-pill" id="unitToggleBtn">일반단위 (mg/dL)</button>
+  </div>
 </div>
 
 <!-- 좌측 슬라이드 사이드바 -->
@@ -831,6 +858,13 @@ document.querySelectorAll(".sb-item").forEach(btn => {
     renderView();
     window.scrollTo(0, 0);
   });
+});
+
+// 서버 최신 버전 강제 새로고침
+document.getElementById("forceRefreshBtn").addEventListener("click", () => {
+  const url = new URL(window.location.href);
+  url.searchParams.set("v", Date.now());
+  window.location.replace(url.toString());
 });
 
 document.getElementById("unitToggleBtn").addEventListener("click", () => {
