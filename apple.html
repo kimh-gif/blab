@@ -78,6 +78,16 @@
     color: var(--blue); width: 100%; outline: none; background: transparent;
   }
   .row-input::placeholder { color: #b0b8c1; font-weight: 400; }
+  .guide-note {
+    background: #eef4ff;
+    border: 1px solid #d0e2ff;
+    color: #1e40af;
+    border-radius: 9px;
+    padding: 7px 11px;
+    font-size: 11.5px;
+    line-height: 1.4;
+    font-weight: 500;
+  }
   .item-card {
     background: var(--card); border: 1px solid var(--border); border-radius: 11px;
     padding: 10px 11px; display: flex; flex-direction: column; gap: 7px;
@@ -95,7 +105,8 @@
   }
   .chip-val { font-size: 10.5px; font-weight: 600; line-height: 1.15; }
   .chip-pt { font-size: 10px; font-weight: 700; color: var(--muted); line-height: 1; }
-  .chip.selected { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
+  .chip.zero-ref { border-style: dashed; }
+  .chip.selected { background: var(--blue-soft); border: 1.5px solid var(--blue); color: var(--blue); }
   .chip.selected .chip-val { font-weight: 800; }
   .chip.selected .chip-pt { color: var(--blue); }
 
@@ -138,7 +149,7 @@
     <button class="sub-tab active" id="tabCalc">계산기</button>
     <button class="sub-tab" id="tabHist">📁 저장기록 (<span id="recCnt">0</span>)</button>
   </div>
-  <button class="unit-pill" id="unitToggleBtn">일반단위 (mg/dL)</button>
+  <button class="unit-pill" id="unitToggleBtn">일반단위 (US)</button>
 </div>
 
 <div class="container" id="mainContainer"></div>
@@ -147,7 +158,7 @@
   <div class="res-top">
     <div class="res-nums">
       <span class="res-score" id="scoreText">0 / 80점</span>
-      <span class="res-mort" id="mortText">예상 사망률 0.5%</span>
+      <span class="res-mort" id="mortText">예상 사망률 0.0%</span>
     </div>
     <span class="risk-tag" id="riskTag">저위험</span>
   </div>
@@ -159,165 +170,227 @@
 </div>
 
 <script>
+const calcLogistic = r => Math.exp(r) / (1 + Math.exp(r));
+
 const APPLE_DATA = {
   canine: {
     full: {
-      label: "🐶 강아지 APPLE full", max: 80, cutoff: 30,
-      calcMort: s => 1 / (1 + Math.exp(-((0.165 * s) - 5.291))),
+      label: "🐶 강아지 APPLEfull",
+      max: 80,
+      cutoff: 40,
+      note: "체액 저류(Fluid Score): FAST/TFAST 초음파상 복수·흉수·심낭수 유무 확인 (고위험군 > 40점)",
+      calcMort: s => calcLogistic((0.237 * s) - 8.294),
       items: [
-        { id: "crea", name: "크레아티닌 (Creatinine)", unitConv: "mg/dL", unitSi: "µmol/L", opts: [
-          { conv: "< 0.92", si: "< 81", pts: 0 }, { conv: "0.92–1.58", si: "81–140", pts: 2 },
-          { conv: "1.59–2.49", si: "141–220", pts: 4 }, { conv: "2.50–3.96", si: "221–350", pts: 6 },
-          { conv: "> 3.96", si: "> 350", pts: 8 }
+        { id: "c_full_crea", name: "크레아티닌 (Creatinine)", unitConv: "mg/dL", unitSi: "µmol/L", opts: [
+          { conv: "0–0.62", si: "0–55", pts: 0 },
+          { conv: "0.63–1.35", si: "56–120", pts: 1 },
+          { conv: "1.36–2.26", si: "121–200", pts: 8 },
+          { conv: "> 2.26", si: "> 200", pts: 9 }
         ]},
-        { id: "wbc", name: "백혈구 (WBC)", unitConv: "×10³/µL", unitSi: "×10⁹/L", opts: [
-          { conv: "< 6.0", si: "< 6.0", pts: 4 }, { conv: "6.0–16.9", si: "6.0–16.9", pts: 0 },
-          { conv: "17.0–24.9", si: "17.0–24.9", pts: 2 }, { conv: "25.0–39.9", si: "25.0–39.9", pts: 4 },
-          { conv: "≥ 40.0", si: "≥ 40.0", pts: 6 }
+        { id: "c_full_wbc", name: "백혈구 (WBC)", unitConv: "×10³/µL", unitSi: "×10⁹/L", opts: [
+          { conv: "< 5.1", si: "< 5.1", pts: 9 },
+          { conv: "5.1–8.5", si: "5.1–8.5", pts: 0 },
+          { conv: "8.6–18.0", si: "8.6–18.0", pts: 2 },
+          { conv: "> 18.0", si: "> 18.0", pts: 3 }
         ]},
-        { id: "alb", name: "알부민 (Albumin)", unitConv: "g/dL", unitSi: "g/L", opts: [
-          { conv: "≥ 3.1", si: "≥ 31", pts: 0 }, { conv: "2.6–3.0", si: "26–30", pts: 2 },
-          { conv: "2.1–2.5", si: "21–25", pts: 4 }, { conv: "1.6–2.0", si: "16–20", pts: 6 },
-          { conv: "≤ 1.5", si: "≤ 15", pts: 8 }
+        { id: "c_full_alb", name: "알부민 (Albumin)", unitConv: "g/dL", unitSi: "g/L", opts: [
+          { conv: "< 2.6", si: "< 26", pts: 6 },
+          { conv: "2.6–3.0", si: "26–30", pts: 7 },
+          { conv: "3.1–3.2", si: "31–32", pts: 9 },
+          { conv: "3.3–3.5", si: "33–35", pts: 0 },
+          { conv: "> 3.5", si: "> 35", pts: 2 }
         ]},
-        { id: "spo2", name: "산소포화도 (SpO₂)", unitConv: "%", unitSi: "%", opts: [
-          { conv: "≥ 96%", si: "≥ 96%", pts: 0 }, { conv: "93–95%", si: "93–95%", pts: 2 },
-          { conv: "90–92%", si: "90–92%", pts: 4 }, { conv: "86–89%", si: "86–89%", pts: 6 },
-          { conv: "≤ 85%", si: "≤ 85%", pts: 8 }
+        { id: "c_full_spo2", name: "산소포화도 (SpO₂)", unitConv: "%", unitSi: "%", opts: [
+          { conv: "< 90", si: "< 90", pts: 10 },
+          { conv: "90–94", si: "90–94", pts: 4 },
+          { conv: "95–97", si: "95–97", pts: 1 },
+          { conv: "98–100", si: "98–100", pts: 0 }
         ]},
-        { id: "tbil", name: "총 빌리루빈 (T.Bil)", unitConv: "mg/dL", unitSi: "µmol/L", opts: [
-          { conv: "≤ 0.29", si: "≤ 5", pts: 0 }, { conv: "0.30–0.88", si: "6–15", pts: 2 },
-          { conv: "0.89–1.75", si: "16–30", pts: 4 }, { conv: "1.76–3.51", si: "31–60", pts: 6 },
-          { conv: "> 3.51", si: "> 60", pts: 8 }
+        { id: "c_full_tbil", name: "총 빌리루빈 (T.Bil)", unitConv: "mg/dL", unitSi: "µmol/L", opts: [
+          { conv: "0–0.23", si: "0–4", pts: 0 },
+          { conv: "0.24–0.46", si: "5–8", pts: 6 },
+          { conv: "0.47–0.93", si: "9–16", pts: 4 },
+          { conv: "> 0.93", si: "> 16", pts: 3 }
         ]},
-        { id: "ment", name: "정신 상태 (Mentation)", unitConv: "0–4점", unitSi: "0–4점", opts: [
-          { conv: "0: 정상", si: "0: 정상", pts: 0 }, { conv: "1: 자립/둔함", si: "1: 자립/둔함", pts: 3 },
-          { conv: "2: 부축기립", si: "2: 부축기립", pts: 6 }, { conv: "3: 기립불가", si: "3: 기립불가", pts: 9 },
-          { conv: "4: 혼수/무반응", si: "4: 혼수/무반응", pts: 12 }
+        { id: "c_full_ment", name: "정신 상태 (Mentation)", unitConv: "0–4단계", unitSi: "0–4단계", opts: [
+          { conv: "0: 정상", si: "0: 정상", pts: 0 },
+          { conv: "1: 자립/둔함", si: "1: 자립/둔함", pts: 5 },
+          { conv: "2: 부축기립", si: "2: 부축기립", pts: 7 },
+          { conv: "3: 기립불가", si: "3: 기립불가", pts: 8 },
+          { conv: "4: 무반응", si: "4: 무반응", pts: 13 }
         ]},
-        { id: "rr", name: "호흡수 (RR)", unitConv: "회/분", unitSi: "breaths/min", opts: [
-          { conv: "≤ 24", si: "≤ 24", pts: 0 }, { conv: "25–36", si: "25–36", pts: 2 },
-          { conv: "37–48", si: "37–48", pts: 4 }, { conv: "49–60", si: "49–60", pts: 6 },
-          { conv: "> 60", si: "> 60", pts: 8 }
+        { id: "c_full_rr", name: "호흡수 (RR)", unitConv: "회/분", unitSi: "bpm", opts: [
+          { conv: "< 25", si: "< 25", pts: 0 },
+          { conv: "25–36", si: "25–36", pts: 3 },
+          { conv: "37–48", si: "37–48", pts: 5 },
+          { conv: "49–60", si: "49–60", pts: 6 },
+          { conv: "> 60", si: "> 60", pts: 5 }
         ]},
-        { id: "age", name: "연령 (Age)", unitConv: "세", unitSi: "years", opts: [
-          { conv: "< 2세", si: "< 2 yr", pts: 0 }, { conv: "2–4세", si: "2–4 yr", pts: 2 },
-          { conv: "5–7세", si: "5–7 yr", pts: 4 }, { conv: "8–10세", si: "8–10 yr", pts: 6 },
-          { conv: "> 10세", si: "> 10 yr", pts: 8 }
+        { id: "c_full_age", name: "연령 (Age)", unitConv: "세", unitSi: "years", opts: [
+          { conv: "0–2세", si: "0–2 yr", pts: 0 },
+          { conv: "3–5세", si: "3–5 yr", pts: 6 },
+          { conv: "6–8세", si: "6–8 yr", pts: 8 },
+          { conv: "> 8세", si: "> 8 yr", pts: 7 }
         ]},
-        { id: "fluid", name: "체액 저류 (복수/흉수/심낭수)", unitConv: "강 수", unitSi: "cavities", opts: [
-          { conv: "0: 없음", si: "0: None", pts: 0 }, { conv: "1곳", si: "1 cavity", pts: 3 },
-          { conv: "2곳", si: "2 cavities", pts: 6 }, { conv: "3곳 모두", si: "3 cavities", pts: 9 }
+        { id: "c_full_fluid", name: "체액 저류 (Fluid Score)", unitConv: "복수/흉수/심낭수", unitSi: "cavities", opts: [
+          { conv: "0: 없음", si: "0: None", pts: 0 },
+          { conv: "1곳 확인", si: "1 cavity", pts: 4 },
+          { conv: "≥ 2곳 확인", si: "≥ 2 cavities", pts: 3 }
         ]},
-        { id: "lac", name: "혈중 젖산 (Lactate)", unitConv: "mmol/L", unitSi: "mmol/L", opts: [
-          { conv: "< 2.0", si: "< 2.0", pts: 0 }, { conv: "2.0–3.9", si: "2.0–3.9", pts: 1 },
-          { conv: "4.0–5.9", si: "4.0–5.9", pts: 2 }, { conv: "6.0–7.9", si: "6.0–7.9", pts: 3 },
-          { conv: "≥ 8.0", si: "≥ 8.0", pts: 5 }
+        { id: "c_full_lac", name: "혈중 젖산 (Lactate)", unitConv: "mg/dL", unitSi: "mmol/L", opts: [
+          { conv: "< 18.0", si: "0–1.9", pts: 0 },
+          { conv: "18.0–71.2", si: "2.0–7.9", pts: 2 },
+          { conv: "71.3–90.1", si: "8.0–11.0", pts: 3 },
+          { conv: "> 90.1", si: "> 11.0", pts: 6 }
         ]}
       ]
     },
     fast: {
-      label: "🐶 강아지 APPLE fast", max: 50, cutoff: 25,
-      calcMort: s => 1 / (1 + Math.exp(-((0.181 * s) - 4.741))),
+      label: "🐶 강아지 APPLEfast",
+      max: 50,
+      cutoff: 25,
+      note: "정신 상태는 입원 직후(진정·진통제 전) 평가, 나머지 4항목은 첫 24시간 내 최악 수치 적용 (고위험군 > 25점)",
+      calcMort: s => calcLogistic((0.249 * s) - 7.020),
       items: [
-        { id: "glu", name: "혈당 (Glucose)", unitConv: "mg/dL", unitSi: "mmol/L", opts: [
-          { conv: "81–125", si: "4.5–6.9", pts: 0 }, { conv: "63–80 / 126–179", si: "3.5–4.4 / 7.0–9.9", pts: 2 },
-          { conv: "45–62 / 180–250", si: "2.5–3.4 / 10.0–13.9", pts: 5 }, { conv: "< 45 / ≥ 251", si: "< 2.5 / ≥ 14.0", pts: 8 }
+        { id: "c_fast_glu", name: "혈당 (Glucose)", unitConv: "mg/dL", unitSi: "mmol/L", opts: [
+          { conv: "< 84", si: "< 4.6", pts: 7 },
+          { conv: "84–102", si: "4.6–5.6", pts: 8 },
+          { conv: "103–164", si: "5.7–9.0", pts: 9 },
+          { conv: "165–273", si: "9.1–15.0", pts: 10 },
+          { conv: "> 273", si: "> 15.0", pts: 0 }
         ]},
-        { id: "alb", name: "알부민 (Albumin)", unitConv: "g/dL", unitSi: "g/L", opts: [
-          { conv: "≥ 3.1", si: "≥ 31", pts: 0 }, { conv: "2.6–3.0", si: "26–30", pts: 3 },
-          { conv: "2.1–2.5", si: "21–25", pts: 5 }, { conv: "1.6–2.0", si: "16–20", pts: 8 },
-          { conv: "≤ 1.5", si: "≤ 15", pts: 10 }
+        { id: "c_fast_alb", name: "알부민 (Albumin)", unitConv: "g/dL", unitSi: "g/L", opts: [
+          { conv: "< 2.6", si: "< 26", pts: 8 },
+          { conv: "2.6–3.0", si: "26–30", pts: 7 },
+          { conv: "3.1–3.2", si: "31–32", pts: 6 },
+          { conv: "3.3–3.5", si: "33–35", pts: 0 },
+          { conv: "> 3.5", si: "> 35", pts: 2 }
         ]},
-        { id: "lac", name: "혈중 젖산 (Lactate)", unitConv: "mmol/L", unitSi: "mmol/L", opts: [
-          { conv: "< 2.0", si: "< 2.0", pts: 0 }, { conv: "2.0–3.9", si: "2.0–3.9", pts: 3 },
-          { conv: "4.0–5.9", si: "4.0–5.9", pts: 6 }, { conv: "6.0–7.9", si: "6.0–7.9", pts: 8 },
-          { conv: "≥ 8.0", si: "≥ 8.0", pts: 10 }
+        { id: "c_fast_lac", name: "혈중 젖산 (Lactate)", unitConv: "mg/dL", unitSi: "mmol/L", opts: [
+          { conv: "< 18.0", si: "< 2.0", pts: 0 },
+          { conv: "18.0–72.1", si: "2.0–8.0", pts: 4 },
+          { conv: "72.2–90.1", si: "8.0–10.0", pts: 8 },
+          { conv: "> 90.1", si: "> 10.0", pts: 12 }
         ]},
-        { id: "plt", name: "혈소판 (Platelets)", unitConv: "×10³/µL", unitSi: "×10⁹/L", opts: [
-          { conv: "≥ 151", si: "≥ 151", pts: 0 }, { conv: "101–150", si: "101–150", pts: 3 },
-          { conv: "51–100", si: "51–100", pts: 6 }, { conv: "≤ 50", si: "≤ 50", pts: 8 }
+        { id: "c_fast_plt", name: "혈소판 (Platelets)", unitConv: "×10³/µL", unitSi: "×10⁹/L", opts: [
+          { conv: "< 151", si: "< 151", pts: 5 },
+          { conv: "151–200", si: "151–200", pts: 6 },
+          { conv: "201–260", si: "201–260", pts: 3 },
+          { conv: "261–420", si: "261–420", pts: 0 },
+          { conv: "> 420", si: "> 420", pts: 1 }
         ]},
-        { id: "ment", name: "정신 상태 (Mentation)", unitConv: "0–4점", unitSi: "0–4점", opts: [
-          { conv: "0: 정상", si: "0: 정상", pts: 0 }, { conv: "1: 자립/둔함", si: "1: 자립/둔함", pts: 4 },
-          { conv: "2: 부축기립", si: "2: 부축기립", pts: 7 }, { conv: "3: 기립불가", si: "3: 기립불가", pts: 11 },
-          { conv: "4: 혼수/무반응", si: "4: 혼수/무반응", pts: 14 }
+        { id: "c_fast_ment", name: "정신 상태 (Mentation)", unitConv: "0–4단계", unitSi: "0–4단계", opts: [
+          { conv: "0: 정상", si: "0: 정상", pts: 0 },
+          { conv: "1: 자립/둔함", si: "1: 자립/둔함", pts: 4 },
+          { conv: "2: 부축기립", si: "2: 부축기립", pts: 6 },
+          { conv: "3: 기립불가", si: "3: 기립불가", pts: 7 },
+          { conv: "4: 무반응", si: "4: 무반응", pts: 14 }
         ]}
       ]
     }
   },
   feline: {
     full: {
-      label: "🐱 고양이 APPLE full", max: 80, cutoff: 43,
-      calcMort: s => 1 / (1 + Math.exp(-((0.213 * s) - 9.472))),
+      label: "🐱 고양이 APPLEfull",
+      max: 80,
+      cutoff: 41,
+      note: "Hayes et al. (2011) 고양이 full 기준 · 8개 항목 / 최대 80점 (고위험군 > 41점)",
+      calcMort: s => calcLogistic((0.181 * s) - 7.332),
       items: [
-        { id: "f_ment", name: "정신 상태 (Mentation)", unitConv: "0–4점", unitSi: "0–4점", opts: [
-          { conv: "0: 정상", si: "0: 정상", pts: 0 }, { conv: "1: 자립/둔함", si: "1: 자립/둔함", pts: 3 },
-          { conv: "2: 부축기립", si: "2: 부축기립", pts: 7 }, { conv: "3: 기립불가", si: "3: 기립불가", pts: 10 },
-          { conv: "4: 혼수/무반응", si: "4: 혼수/무반응", pts: 14 }
+        { id: "f_full_ment", name: "정신 상태 (Mentation)", unitConv: "0–4단계", unitSi: "0–4단계", opts: [
+          { conv: "0: 정상", si: "0: 정상", pts: 0 },
+          { conv: "1: 자립/둔함", si: "1: 자립/둔함", pts: 4 },
+          { conv: "2: 부축기립", si: "2: 부축기립", pts: 6 },
+          { conv: "3: 기립불가", si: "3: 기립불가", pts: 9 },
+          { conv: "4: 무반응", si: "4: 무반응", pts: 15 }
         ]},
-        { id: "f_temp", name: "직장 체온 (Temp)", unitConv: "°C", unitSi: "°C", opts: [
-          { conv: "≥ 38.3", si: "≥ 38.3", pts: 0 }, { conv: "37.5–38.2", si: "37.5–38.2", pts: 3 },
-          { conv: "36.5–37.4", si: "36.5–37.4", pts: 6 }, { conv: "35.5–36.4", si: "35.5–36.4", pts: 9 },
-          { conv: "< 35.5", si: "< 35.5", pts: 12 }
+        { id: "f_full_temp", name: "직장 체온 (Temp)", unitConv: "°C", unitSi: "°C", opts: [
+          { conv: "< 35.7", si: "< 35.7", pts: 12 },
+          { conv: "35.7–36.6", si: "35.7–36.6", pts: 7 },
+          { conv: "36.7–37.5", si: "36.7–37.5", pts: 4 },
+          { conv: "37.6–38.5", si: "37.6–38.5", pts: 0 },
+          { conv: "> 38.5", si: "> 38.5", pts: 3 }
         ]},
-        { id: "f_map", name: "평균동맥압 (MAP)", unitConv: "mmHg", unitSi: "mmHg", opts: [
-          { conv: "≥ 95", si: "≥ 95", pts: 0 }, { conv: "80–94", si: "80–94", pts: 3 },
-          { conv: "65–79", si: "65–79", pts: 6 }, { conv: "50–64", si: "50–64", pts: 9 },
-          { conv: "< 50", si: "< 50", pts: 12 }
+        { id: "f_full_map", name: "평균동맥압 (MAP)", unitConv: "mmHg", unitSi: "mmHg", opts: [
+          { conv: "< 55", si: "< 55", pts: 12 },
+          { conv: "55–79", si: "55–79", pts: 8 },
+          { conv: "80–94", si: "80–94", pts: 4 },
+          { conv: "95–134", si: "95–134", pts: 0 },
+          { conv: "≥ 135", si: "≥ 135", pts: 2 }
         ]},
-        { id: "f_lac", name: "혈중 젖산 (Lactate)", unitConv: "mmol/L", unitSi: "mmol/L", opts: [
-          { conv: "< 2.0", si: "< 2.0", pts: 0 }, { conv: "2.0–3.9", si: "2.0–3.9", pts: 2 },
-          { conv: "4.0–6.9", si: "4.0–6.9", pts: 5 }, { conv: "7.0–9.9", si: "7.0–9.9", pts: 8 },
-          { conv: "≥ 10.0", si: "≥ 10.0", pts: 10 }
+        { id: "f_full_lac", name: "혈중 젖산 (Lactate)", unitConv: "mg/dL", unitSi: "mmol/L", opts: [
+          { conv: "< 18.0", si: "< 2.0", pts: 0 },
+          { conv: "18.0–35.1", si: "2.0–3.9", pts: 5 },
+          { conv: "36.0–62.2", si: "4.0–6.9", pts: 7 },
+          { conv: "≥ 63.1", si: "≥ 7.0", pts: 11 }
         ]},
-        { id: "f_pcv", name: "적혈구용적률 (PCV)", unitConv: "%", unitSi: "L/L", opts: [
-          { conv: "≥ 31%", si: "≥ 0.31", pts: 0 }, { conv: "26–30%", si: "0.26–0.30", pts: 2 },
-          { conv: "21–25%", si: "0.21–0.25", pts: 4 }, { conv: "16–20%", si: "0.16–0.20", pts: 6 },
-          { conv: "≤ 15%", si: "≤ 0.15", pts: 8 }
+        { id: "f_full_pcv", name: "적혈구용적률 (PCV)", unitConv: "%", unitSi: "L/L", opts: [
+          { conv: "< 20", si: "< 0.20", pts: 6 },
+          { conv: "20–25", si: "0.20–0.25", pts: 4 },
+          { conv: "26–30", si: "0.26–0.30", pts: 2 },
+          { conv: "31–36", si: "0.31–0.36", pts: 0 },
+          { conv: "> 36", si: "> 0.36", pts: 2 }
         ]},
-        { id: "f_urea", name: "혈중 요소 (BUN / Urea)", unitConv: "mg/dL", unitSi: "mmol/L", opts: [
-          { conv: "≤ 28", si: "≤ 10.0", pts: 0 }, { conv: "29–56", si: "10.1–20.0", pts: 3 },
-          { conv: "57–98", si: "20.1–35.0", pts: 6 }, { conv: "> 98", si: "> 35.0", pts: 9 }
+        { id: "f_full_urea", name: "혈중 요소 (BUN / Urea)", unitConv: "mg/dL", unitSi: "mmol/L", opts: [
+          { conv: "≤ 28.0", si: "≤ 10.0", pts: 0 },
+          { conv: "28.1–56.0", si: "10.1–20.0", pts: 3 },
+          { conv: "56.1–98.0", si: "20.1–35.0", pts: 6 },
+          { conv: "> 98.0", si: "> 35.0", pts: 9 }
         ]},
-        { id: "f_cl", name: "염소 (Chloride)", unitConv: "mEq/L", unitSi: "mmol/L", opts: [
-          { conv: "≥ 115", si: "≥ 115", pts: 0 }, { conv: "108–114", si: "108–114", pts: 3 },
-          { conv: "101–107", si: "101–107", pts: 6 }, { conv: "≤ 100", si: "≤ 100", pts: 8 }
+        { id: "f_full_cl", name: "염소 (Chloride)", unitConv: "mEq/L", unitSi: "mmol/L", opts: [
+          { conv: "< 105", si: "< 105", pts: 8 },
+          { conv: "105–109", si: "105–109", pts: 5 },
+          { conv: "110–114", si: "110–114", pts: 3 },
+          { conv: "115–119", si: "115–119", pts: 0 },
+          { conv: "≥ 120", si: "≥ 120", pts: 4 }
         ]},
-        { id: "f_fluid", name: "체액 저류 (복수/흉수/심낭수)", unitConv: "강 수", unitSi: "cavities", opts: [
-          { conv: "0: 없음", si: "0: None", pts: 0 }, { conv: "1곳", si: "1 cavity", pts: 3 },
-          { conv: "≥ 2곳", si: "≥ 2 cavities", pts: 7 }
+        { id: "f_full_fluid", name: "체액 저류 (Fluid Score)", unitConv: "복수/흉수/심낭수", unitSi: "cavities", opts: [
+          { conv: "0: 없음", si: "0: None", pts: 0 },
+          { conv: "1곳 확인", si: "1 cavity", pts: 3 },
+          { conv: "≥ 2곳 확인", si: "≥ 2 cavities", pts: 6 }
         ]}
       ]
     },
     fast: {
-      label: "🐱 고양이 APPLE fast", max: 50, cutoff: 24,
-      calcMort: s => 1 / (1 + Math.exp(-((0.203 * s) - 6.142))),
+      label: "🐱 고양이 APPLEfast",
+      max: 50,
+      cutoff: 24,
+      note: "Hayes et al. (2011) 고양이 fast 기준 · 5개 항목 / 최대 50점 (고위험군 > 24점)",
+      calcMort: s => calcLogistic((0.214 * s) - 6.082),
       items: [
-        { id: "f_ment", name: "정신 상태 (Mentation)", unitConv: "0–4점", unitSi: "0–4점", opts: [
-          { conv: "0: 정상", si: "0: 정상", pts: 0 }, { conv: "1: 자립/둔함", si: "1: 자립/둔함", pts: 3 },
-          { conv: "2: 부축기립", si: "2: 부축기립", pts: 6 }, { conv: "3: 기립불가", si: "3: 기립불가", pts: 9 },
-          { conv: "4: 혼수/무반응", si: "4: 혼수/무반응", pts: 12 }
+        { id: "f_fast_ment", name: "정신 상태 (Mentation)", unitConv: "0–4단계", unitSi: "0–4단계", opts: [
+          { conv: "0: 정상", si: "0: 정상", pts: 0 },
+          { conv: "1: 자립/둔함", si: "1: 자립/둔함", pts: 4 },
+          { conv: "2: 부축기립", si: "2: 부축기립", pts: 6 },
+          { conv: "3: 기립불가", si: "3: 기립불가", pts: 9 },
+          { conv: "4: 무반응", si: "4: 무반응", pts: 14 }
         ]},
-        { id: "f_temp", name: "직장 체온 (Temp)", unitConv: "°C", unitSi: "°C", opts: [
-          { conv: "≥ 38.3", si: "≥ 38.3", pts: 0 }, { conv: "37.5–38.2", si: "37.5–38.2", pts: 2 },
-          { conv: "36.5–37.4", si: "36.5–37.4", pts: 5 }, { conv: "35.5–36.4", si: "35.5–36.4", pts: 8 },
-          { conv: "< 35.5", si: "< 35.5", pts: 11 }
+        { id: "f_fast_temp", name: "직장 체온 (Temp)", unitConv: "°C", unitSi: "°C", opts: [
+          { conv: "< 35.7", si: "< 35.7", pts: 11 },
+          { conv: "35.7–36.6", si: "35.7–36.6", pts: 6 },
+          { conv: "36.7–37.5", si: "36.7–37.5", pts: 4 },
+          { conv: "37.6–38.5", si: "37.6–38.5", pts: 0 },
+          { conv: "> 38.5", si: "> 38.5", pts: 3 }
         ]},
-        { id: "f_map", name: "평균동맥압 (MAP)", unitConv: "mmHg", unitSi: "mmHg", opts: [
-          { conv: "≥ 95", si: "≥ 95", pts: 0 }, { conv: "80–94", si: "80–94", pts: 2 },
-          { conv: "65–79", si: "65–79", pts: 5 }, { conv: "50–64", si: "50–64", pts: 8 },
-          { conv: "< 50", si: "< 50", pts: 11 }
+        { id: "f_fast_map", name: "평균동맥압 (MAP)", unitConv: "mmHg", unitSi: "mmHg", opts: [
+          { conv: "< 55", si: "< 55", pts: 11 },
+          { conv: "55–79", si: "55–79", pts: 7 },
+          { conv: "80–94", si: "80–94", pts: 4 },
+          { conv: "95–134", si: "95–134", pts: 0 },
+          { conv: "≥ 135", si: "≥ 135", pts: 2 }
         ]},
-        { id: "f_lac", name: "혈중 젖산 (Lactate)", unitConv: "mmol/L", unitSi: "mmol/L", opts: [
-          { conv: "< 2.0", si: "< 2.0", pts: 0 }, { conv: "2.0–3.9", si: "2.0–3.9", pts: 2 },
-          { conv: "4.0–6.9", si: "4.0–6.9", pts: 4 }, { conv: "7.0–9.9", si: "7.0–9.9", pts: 7 },
-          { conv: "≥ 10.0", si: "≥ 10.0", pts: 9 }
+        { id: "f_fast_lac", name: "혈중 젖산 (Lactate)", unitConv: "mg/dL", unitSi: "mmol/L", opts: [
+          { conv: "< 18.0", si: "< 2.0", pts: 0 },
+          { conv: "18.0–35.1", si: "2.0–3.9", pts: 4 },
+          { conv: "36.0–62.2", si: "4.0–6.9", pts: 6 },
+          { conv: "≥ 63.1", si: "≥ 7.0", pts: 9 }
         ]},
-        { id: "f_pcv", name: "적혈구용적률 (PCV)", unitConv: "%", unitSi: "L/L", opts: [
-          { conv: "≥ 31%", si: "≥ 0.31", pts: 0 }, { conv: "26–30%", si: "0.26–0.30", pts: 2 },
-          { conv: "21–25%", si: "0.21–0.25", pts: 4 }, { conv: "16–20%", si: "0.16–0.20", pts: 5 },
-          { conv: "≤ 15%", si: "≤ 0.15", pts: 7 }
+        { id: "f_fast_pcv", name: "적혈구용적률 (PCV)", unitConv: "%", unitSi: "L/L", opts: [
+          { conv: "< 20", si: "< 0.20", pts: 5 },
+          { conv: "20–25", si: "0.20–0.25", pts: 4 },
+          { conv: "26–30", si: "0.26–0.30", pts: 2 },
+          { conv: "31–36", si: "0.31–0.36", pts: 0 },
+          { conv: "> 36", si: "> 0.36", pts: 2 }
         ]}
       ]
     }
@@ -332,7 +405,7 @@ function evaluateApple() {
   const cfg = APPLE_DATA[state.species][state.mode];
   let total = 0;
   cfg.items.forEach(it => {
-    if (state.selectedIdx[it.id] === undefined) {
+    if (state.selectedIdx[it.id] === undefined || state.selectedIdx[it.id] >= it.opts.length) {
       const z = it.opts.findIndex(o => o.pts === 0);
       state.selectedIdx[it.id] = z >= 0 ? z : 0;
     }
@@ -412,7 +485,7 @@ function render() {
   }
 
   unitBtn.style.display = "inline-block";
-  unitBtn.textContent = state.unit === "conv" ? "일반단위 (mg/dL)" : "SI단위 (µmol/L)";
+  unitBtn.textContent = state.unit === "conv" ? "일반단위 (US)" : "SI단위 (mmol/L)";
   bottomBar.style.display = "block";
 
   const { cfg, total, mortPct, level, label } = evaluateApple();
@@ -431,6 +504,7 @@ function render() {
       <div class="row-card"><span class="row-label">번호</span><input class="row-input" id="inPtId" type="text" placeholder="차트번호" value="${state.ptId}" /></div>
       <div class="row-card"><span class="row-label">이름</span><input class="row-input" id="inPtName" type="text" placeholder="환자이름" value="${state.ptName}" /></div>
     </div>
+    <div class="guide-note">💡 ${cfg.note}</div>
   `;
   cfg.items.forEach(it => {
     const selIdx = state.selectedIdx[it.id];
@@ -443,7 +517,7 @@ function render() {
         </div>
         <div class="chip-group" style="--cols: ${it.opts.length}">
           ${it.opts.map((o, i) => `
-            <button type="button" class="chip ${i === selIdx ? "selected" : ""}" data-id="${it.id}" data-idx="${i}">
+            <button type="button" class="chip ${o.pts === 0 ? "zero-ref" : ""} ${i === selIdx ? "selected" : ""}" data-id="${it.id}" data-idx="${i}">
               <span class="chip-val">${state.unit === "conv" ? o.conv : o.si}</span>
               <span class="chip-pt">+${o.pts}</span>
             </button>
