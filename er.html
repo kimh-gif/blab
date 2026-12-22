@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>ER 모니터링 (ABC-LOC)</title>
+<style>
+  :root {
+    --bg: #f4f6f8;
+    --card: #ffffff;
+    --border: #e5e8eb;
+    --text: #191f28;
+    --muted: #8b95a1;
+    --blue: #1b64da;
+    --blue-soft: #e8f3ff;
+    --navy: #0d1323;
+    --green: #16a34a;
+    --green-soft: #dcfce7;
+    --red: #dc2626;
+    --red-soft: #fee2e2;
+    --amber: #d97706;
+    --amber-soft: #fef3c7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: 132px;
+  }
+  .sub-header {
+    background: #ffffff;
+    border-bottom: 1px solid var(--border);
+    padding: 8px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .sub-tabs { display: flex; gap: 6px; }
+  .sub-tab {
+    border: 1px solid var(--border);
+    background: #f9fafb;
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #4e5968;
+    cursor: pointer;
+  }
+  .sub-tab.active { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
+
+  .container {
+    max-width: 620px;
+    margin: 0 auto;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .patient-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .row-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 11px;
+    padding: 9px 12px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  }
+  .row-label { font-size: 12px; font-weight: 700; color: #4e5968; white-space: nowrap; }
+  .row-input {
+    border: none; text-align: right; font-size: 13px; font-weight: 700;
+    color: var(--blue); width: 100%; outline: none; background: transparent;
+  }
+  .row-input.left { text-align: left; color: var(--text); font-weight: 600; }
+  .row-input::placeholder { color: #b0b8c1; font-weight: 400; }
+
+  .time-phase-bar {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 8px;
+  }
+  .time-box {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 6px 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  }
+  .time-input {
+    border: none; font-size: 13.5px; font-weight: 800; color: var(--blue);
+    background: transparent; outline: none; width: 78px;
+  }
+  .btn-now {
+    border: 1px solid var(--border); background: #f9fafb; border-radius: 6px;
+    padding: 4px 7px; font-size: 11px; font-weight: 700; color: #4e5968; cursor: pointer;
+  }
+  .seg-box { background: #e5e8eb; border-radius: 10px; padding: 3px; display: flex; }
+  .seg-box button {
+    flex: 1; border: none; background: transparent; padding: 6px 4px;
+    border-radius: 7px; font-size: 11.5px; font-weight: 700; color: #4e5968; cursor: pointer;
+  }
+  .seg-box button.active { background: #ffffff; color: var(--blue); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+  .seg-box button.active.triage { color: var(--red); }
+
+  .preset-bar { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; }
+  .btn-all-wnl {
+    border: 1.5px solid var(--green); background: var(--green-soft); color: var(--green);
+    border-radius: 10px; padding: 9px 10px; font-size: 12.5px; font-weight: 800; cursor: pointer;
+  }
+  .btn-clear {
+    border: 1px solid var(--border); background: #ffffff; color: #4e5968;
+    border-radius: 10px; padding: 9px 10px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+
+  .item-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 11px;
+    padding: 11px 12px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .sec-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 6px; border-bottom: 1px solid #f1f5f9;
+  }
+  .sec-title { font-size: 14px; font-weight: 800; color: #191f28; }
+  .sec-badge { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px; }
+  .badge-clinical { background: #fef2f2; color: #b91c1c; }
+  .badge-machine { background: #eff6ff; color: #1d4ed8; }
+
+  .sub-label {
+    font-size: 11.5px; font-weight: 700; color: #4e5968; margin-top: 2px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .sub-label.clinical { color: #991b1b; }
+  .sub-label.machine { color: #1e40af; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .wrap { display: flex; flex-wrap: wrap; gap: 5px; }
+
+  .er-btn {
+    border: 1px solid var(--border); background: #f9fafb; border-radius: 8px;
+    padding: 7px 7px; font-size: 11.5px; font-weight: 600; color: #333d4b;
+    text-align: center; cursor: pointer; line-height: 1.25; word-break: keep-all;
+  }
+  .er-btn .ko { font-size: 10px; opacity: 0.82; font-weight: 500; }
+  .er-btn.selected { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); font-weight: 700; }
+  .er-btn.norm-btn.selected { background: var(--green-soft); border-color: var(--green); color: var(--green); font-weight: 800; }
+  .er-btn.warn-btn.selected { background: var(--red-soft); border-color: var(--red); color: var(--red); font-weight: 800; }
+
+  .num-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .num-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .num-box {
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 8px; display: flex; flex-direction: column; gap: 3px;
+  }
+  .num-box label { font-size: 10.5px; font-weight: 700; color: #64748b; }
+  .num-inline { display: flex; align-items: baseline; gap: 4px; }
+  .num-input {
+    width: 100%; border: none; background: transparent; outline: none;
+    font-size: 14px; font-weight: 800; color: var(--blue);
+  }
+  .num-input::placeholder { color: #cbd5e1; font-weight: 500; }
+  .num-unit { font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+
+  .acc-toggle {
+    width: 100%; border: 1px dashed #93c5fd; background: #f0f7ff; color: #1d4ed8;
+    border-radius: 8px; padding: 7px 10px; font-size: 11.5px; font-weight: 700;
+    display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+  }
+  .acc-panel {
+    background: #f8fafc; border: 1px solid #dbeafe; border-radius: 8px;
+    padding: 8px; display: flex; flex-direction: column; gap: 7px;
+  }
+
+  .btn-add-log {
+    width: 100%; border: none; background: var(--navy); color: #ffffff;
+    border-radius: 10px; padding: 12px; font-size: 13.5px; font-weight: 800;
+    cursor: pointer; box-shadow: 0 2px 6px rgba(13,19,35,0.18);
+  }
+  .btn-add-log:active { transform: scale(0.99); }
+
+  .log-card {
+    background: #f8fafc; border: 1px solid var(--border); border-left: 3.5px solid var(--blue);
+    border-radius: 9px; padding: 9px 10px; display: flex; flex-direction: column; gap: 5px;
+  }
+  .log-card.triage { border-left-color: var(--red); }
+  .log-top { display: flex; justify-content: space-between; align-items: center; }
+  .log-time { font-size: 12.5px; font-weight: 800; color: #191f28; }
+  .log-tag { font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 5px; margin-left: 5px; }
+  .log-tag.triage { background: var(--red-soft); color: var(--red); }
+  .log-tag.mon { background: var(--blue-soft); color: var(--blue); }
+  .log-del {
+    border: none; background: #fee2e2; color: #dc2626; border-radius: 5px;
+    padding: 3px 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .log-text {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px; color: #334155; white-space: pre-wrap; line-height: 1.45;
+  }
+
+  .note-input {
+    width: 100%; border: 1px solid var(--border); background: #f9fafb; border-radius: 8px;
+    padding: 8px 10px; font-size: 12.5px; color: var(--text); outline: none;
+  }
+  .emr-preview {
+    background: #0f172a; border-radius: 9px; padding: 11px 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11.5px; line-height: 1.5; color: #f8fafc; white-space: pre-wrap; word-break: break-word;
+  }
+
+  .bottom-bar {
+    position: fixed; bottom: 0; left: 0; right: 0; background: #f8fbff;
+    border-top: 2px solid var(--blue); padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08); z-index: 40;
+  }
+  .res-top { max-width: 620px; margin: 0 auto 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .res-nums { display: flex; align-items: baseline; gap: 8px; overflow: hidden; }
+  .res-score { font-size: 16.5px; font-weight: 900; color: #191f28; white-space: nowrap; }
+  .res-mort { font-size: 12.5px; font-weight: 700; color: var(--blue); white-space: nowrap; }
+  .risk-tag { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px; color: #fff; background: var(--blue); }
+  .risk-tag.has-logs { background: var(--green); }
+  .res-btns { max-width: 620px; margin: 0 auto; display: flex; gap: 5px; }
+  .res-btns button { flex: 1; border: none; border-radius: 8px; padding: 9px 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .btn-reset { background: #e5e8eb; color: #333d4b; flex: 0.55 !important; }
+  .btn-save { background: var(--navy); color: #ffffff; flex: 0.85 !important; }
+  .btn-copy-one { background: #e8f3ff; color: var(--blue); border: 1px solid #bfdbfe !important; }
+  .btn-copy-all { background: var(--blue); color: #ffffff; }
+
+  .hist-toolbar { display: flex; gap: 6px; }
+  .hist-search { flex: 1; background: #fff; border: 1px solid var(--border); border-radius: 9px; padding: 9px 12px; font-size: 13px; outline: none; }
+  .hist-csv { background: #fff; border: 1px solid var(--border); border-radius: 9px; padding: 0 12px; font-size: 12px; font-weight: 700; color: #333d4b; cursor: pointer; }
+  .hist-card { background: #fff; border: 1px solid var(--border); border-radius: 11px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+  .hist-info { display: flex; flex-direction: column; gap: 3px; }
+  .hist-title { font-size: 14px; font-weight: 700; }
+  .hist-sub { font-size: 12px; color: var(--muted); }
+  .hist-del { border: none; background: #fee2e2; color: #dc2626; border-radius: 6px; padding: 6px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<div class="sub-header">
+  <div class="sub-tabs">
+    <button class="sub-tab active" id="tabInput">모니터링 입력</button>
+    <button class="sub-tab" id="tabHist">📁 저장기록 (<span id="recCnt">0</span>)</button>
+  </div>
+</div>
+
+<div class="container" id="mainContainer"></div>
+
+<div class="bottom-bar" id="bottomBar">
+  <div class="res-top">
+    <div class="res-nums">
+      <span class="res-score" id="scoreText">누적 0건</span>
+      <span class="res-mort" id="mortText">단일 입력 가능</span>
+    </div>
+    <span class="risk-tag" id="riskTag">대기중</span>
+  </div>
+  <div class="res-btns">
+    <button class="btn-reset" id="resetBtn">초기화</button>
+    <button class="btn-save" id="saveBtn">💾 저장</button>
+    <button class="btn-copy-one" id="copyOneBtn">📋 현재 1건</button>
+    <button class="btn-copy-all" id="copyAllBtn">📋 전체 누적</button>
+  </div>
+</div>
+
+<script>
+const ER_CFG = {
+  airway: [
+    { en: "Patent", ko: "개통 정상", norm: true },
+    { en: "Stertor", ko: "코골이음" },
+    { en: "Stridor", ko: "협착음" },
+    { en: "Secretions/Blood", ko: "분비물·출혈" },
+    { en: "Obstructed", ko: "폐색 의심", warn: true },
+    { en: "Intubated", ko: "기관삽관" }
+  ],
+  respVisual: [
+    { en: "Eupnea", ko: "정상 호흡", norm: true },
+    { en: "Tachypnea", ko: "빈호흡" },
+    { en: "Dyspnea", ko: "호흡곤란", warn: true },
+    { en: "Orthopnea", ko: "기좌호흡", warn: true },
+    { en: "Open-mouth", ko: "개구호흡", warn: true },
+    { en: "Paradoxical", ko: "기이호흡", warn: true }
+  ],
+  lung: [
+    { en: "Clear", ko: "정상 폐음", norm: true },
+    { en: "Crackles", ko: "수포음" },
+    { en: "Wheezes", ko: "천명음" },
+    { en: "Harsh", ko: "거친 호흡음" },
+    { en: "Decreased (L)", ko: "좌측 감소" },
+    { en: "Decreased (R)", ko: "우측 감소" }
+  ],
+  o2Support: [
+    { en: "Room air", ko: "대기", norm: true },
+    { en: "Flow-by", ko: "플로우바이" },
+    { en: "O2 cage", ko: "산소방" },
+    { en: "Mask", ko: "마스크" },
+    { en: "Nasal", ko: "비강캐뉼라" },
+    { en: "Ventilator", ko: "인공호흡기" }
+  ],
+  tfast: [
+    { en: "Negative", ko: "이상없음", norm: true },
+    { en: "B-lines", ko: "B-라인" },
+    { en: "Pleural effusion", ko: "흉수" },
+    { en: "Pneumothorax", ko: "기흉", warn: true },
+    { en: "Pericardial effusion", ko: "심낭수", warn: true }
+  ],
+  pulseChar: [
+    { en: "Strong", ko: "강함·정상", norm: true },
+    { en: "Weak", ko: "약맥", warn: true },
+    { en: "Bounding", ko: "도약맥" },
+    { en: "Pulse deficit", ko: "맥박결손", warn: true }
+  ],
+  heartAus: [
+    { en: "Normal", ko: "정상 심음", norm: true },
+    { en: "Murmur", ko: "심잡음" },
+    { en: "Arrhythmia", ko: "부정맥" },
+    { en: "Muffled", ko: "심음 둔화" }
+  ],
+  mmColor: [
+    { en: "Pink", ko: "분홍·정상", norm: true },
+    { en: "Pale", ko: "창백", warn: true },
+    { en: "Cyanotic", ko: "청색증", warn: true },
+    { en: "Brick-red", ko: "충혈" },
+    { en: "Icteric", ko: "황달" }
+  ],
+  mmMoist: [
+    { en: "Moist", ko: "습윤·정상", norm: true },
+    { en: "Dry/Tacky", ko: "건조·끈적" }
+  ],
+  crt: [
+    { en: "≤1s", ko: "정상", norm: true },
+    { en: "1–2s", ko: "1~2초" },
+    { en: ">2s", ko: "지연", warn: true }
+  ],
+  erQuick: [
+    { en: "Active bleeding", ko: "활동성 출혈", warn: true },
+    { en: "IV access placed", ko: "정맥카테터 확보", norm: true }
+  ],
+  ecg: [
+    { en: "NSR", ko: "정상동율동", norm: true },
+    { en: "Sinus tach", ko: "동성빈맥" },
+    { en: "Sinus brady", ko: "동성서맥" },
+    { en: "VPC", ko: "심실조기수축" },
+    { en: "AFib", ko: "심방세동" },
+    { en: "SVT", ko: "상심실성빈맥" }
+  ],
+  loc: [
+    { en: "Alert (BAR/QAR)", ko: "명료", norm: true },
+    { en: "Depressed / Obtunded", ko: "기력저하·둔감" },
+    { en: "Stupor", ko: "혼미", warn: true },
+    { en: "Coma", ko: "혼수", warn: true }
+  ],
+  neuroTags: [
+    { en: "Pupils/PLR Normal", ko: "동공 정상", norm: true },
+    { en: "Anisocoria", ko: "동공부동", warn: true },
+    { en: "Miosis", ko: "축동" },
+    { en: "Mydriasis", ko: "산동" },
+    { en: "Seizure", ko: "발작", warn: true }
+  ]
+};
+
+function getNowHHMM() {
+  const d = new Date();
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
+function esc(str) {
+  return String(str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function defaultForm() {
+  return {
+    time: getNowHHMM(),
+    phase: "Triage",
+    airway: [], respVisual: [], lung: [],
+    rr: "", spo2: "", o2: null,
+    respAdvOpen: false, etco2: "", abga: "", tfast: [],
+    hr: "", pulseChar: null, heartAus: [],
+    mmColor: null, mmMoist: null, crt: null,
+    bw: "", temp: "", erQuick: [],
+    sbp: "", map: "", dbp: "", lactate: "",
+    cvAdvOpen: false, ecg: [], uop: "", cvp: "",
+    loc: null, neuroTags: [], note: ""
+  };
+}
+
+function stableForm(prevTime, prevPhase) {
+  const f = defaultForm();
+  f.time = prevTime || getNowHHMM();
+  f.phase = prevPhase || "Monitoring";
+  f.airway = ["Patent"];
+  f.respVisual = ["Eupnea"];
+  f.lung = ["Clear"];
+  f.o2 = "Room air";
+  f.pulseChar = "Strong";
+  f.heartAus = ["Normal"];
+  f.mmColor = "Pink";
+  f.mmMoist = "Moist";
+  f.crt = "≤1s";
+  f.loc = "Alert (BAR/QAR)";
+  f.neuroTags = ["Pupils/PLR Normal"];
+  return f;
+}
+
+const STORAGE_KEY = "blab_er_records_v1";
+let state = { tab: "input", ptId: "", ptName: "", cc: "", searchKw: "", form: defaultForm(), logs: [] };
+let records = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+function formatEntryBody(f) {
+  const lines = [];
+
+  // 1. Respiratory
+  const rParts = [];
+  if (f.airway.length) rParts.push(`Airway: ${f.airway.join(", ")}`);
+  if (f.respVisual.length) rParts.push(f.respVisual.join(", "));
+  if (f.lung.length) rParts.push(`Lung: ${f.lung.join(", ")}`);
+  const rNums = [];
+  if (f.rr.trim()) rNums.push(`RR ${f.rr.trim()}`);
+  if (f.spo2.trim()) rNums.push(`SpO2 ${f.spo2.trim()}%${f.o2 ? ` (${f.o2})` : ""}`);
+  else if (f.o2) rNums.push(`O2: ${f.o2}`);
+  if (f.etco2.trim()) rNums.push(`ETCO2 ${f.etco2.trim()}`);
+  if (f.abga.trim()) rNums.push(`ABGA: ${f.abga.trim()}`);
+  if (f.tfast.length) rNums.push(`TFAST: ${f.tfast.join(", ")}`);
+  if (rNums.length) rParts.push(rNums.join(", "));
+  if (rParts.length) lines.push(`- Resp: ${rParts.join(" | ")}`);
+
+  // 2. Cardiovascular
+  const cParts = [];
+  if (f.hr.trim() || f.pulseChar) {
+    const hrTxt = f.hr.trim() ? `HR ${f.hr.trim()}` : "Pulse";
+    cParts.push(f.pulseChar ? `${hrTxt} (${f.pulseChar})` : hrTxt);
+  }
+  if (f.heartAus.length) cParts.push(`Heart: ${f.heartAus.join(", ")}`);
+  const mmBits = [f.mmColor, f.mmMoist].filter(Boolean);
+  if (mmBits.length || f.crt) {
+    const mStr = mmBits.length ? `MM ${mmBits.join("/")}` : "";
+    const crtStr = f.crt ? `CRT ${f.crt}` : "";
+    cParts.push([mStr, crtStr].filter(Boolean).join(", "));
+  }
+  const vtBits = [];
+  if (f.temp.trim()) vtBits.push(`T ${f.temp.trim()}°C`);
+  if (f.bw.trim()) vtBits.push(`BW ${f.bw.trim()}kg`);
+  if (vtBits.length) cParts.push(vtBits.join(", "));
+
+  const bpArr = [f.sbp.trim(), f.map.trim(), f.dbp.trim()];
+  if (bpArr.some(Boolean)) {
+    if (f.sbp.trim() && f.dbp.trim() && f.map.trim()) cParts.push(`BP ${f.sbp.trim()}/${f.dbp.trim()} (MAP ${f.map.trim()})`);
+    else if (f.sbp.trim() && f.dbp.trim()) cParts.push(`BP ${f.sbp.trim()}/${f.dbp.trim()}`);
+    else if (f.sbp.trim()) cParts.push(`SBP ${f.sbp.trim()}`);
+    else if (f.map.trim()) cParts.push(`MAP ${f.map.trim()}`);
+    else cParts.push(`DBP ${f.dbp.trim()}`);
+  }
+  if (f.lactate.trim()) cParts.push(`Lactate ${f.lactate.trim()} mmol/L`);
+  if (f.ecg.length) cParts.push(`ECG: ${f.ecg.join(", ")}`);
+  if (f.uop.trim()) cParts.push(`UOP ${f.uop.trim()} mL/kg/hr`);
+  if (f.cvp.trim()) cParts.push(`CVP ${f.cvp.trim()} cmH2O`);
+  if (f.erQuick.length) cParts.push(f.erQuick.join(", "));
+  if (cParts.length) lines.push(`- CV: ${cParts.join(" | ")}`);
+
+  // 3. LOC
+  const lParts = [];
+  if (f.loc) lParts.push(f.loc);
+  if (f.neuroTags.length) lParts.push(f.neuroTags.join(", "));
+  if (lParts.length) lines.push(`- LOC: ${lParts.join(" | ")}`);
+
+  // Note
+  if (f.note.trim()) lines.push(`- Note: ${f.note.trim()}`);
+
+  return lines.join("\n");
+}
+
+function buildHeaderLine() {
+  const pt = [state.ptId.trim() ? `#${state.ptId.trim()}` : "", state.ptName.trim()].filter(Boolean).join(" / ");
+  const ptPart = pt ? ` (${pt})` : "";
+  const ccPart = state.cc.trim() ? `\nCC: ${state.cc.trim()}` : "";
+  return `[ER Monitoring - ABC-LOC]${ptPart}${ccPart}`;
+}
+
+function buildSingleEmr() {
+  const body = formatEntryBody(state.form);
+  const head = buildHeaderLine();
+  if (!body) return `${head}\n(선택되거나 입력된 항목이 없습니다.)`;
+  return `${head}\n[${state.form.time || "--:--"} · ${state.form.phase}]\n${body}`;
+}
+
+function buildAllEmr() {
+  const head = buildHeaderLine();
+  if (!state.logs.length) return buildSingleEmr();
+  const blocks = state.logs.map(lg => `[${lg.time || "--:--"} · ${lg.phase}]\n${lg.body}`);
+  return `${head}\n${blocks.join("\n\n")}`;
+}
+
+function updatePreview() {
+  const singleBody = formatEntryBody(state.form);
+  const logCnt = state.logs.length;
+
+  document.getElementById("scoreText").textContent = logCnt > 0 ? `누적 ${logCnt}건` : (singleBody ? "현재 입력됨" : "누적 0건");
+  document.getElementById("mortText").textContent = logCnt > 0 ? "전체 누적 복사 가능" : "항목 선택 후 추가/복사";
+  const tag = document.getElementById("riskTag");
+  tag.textContent = logCnt > 0 ? `${logCnt}개 타임라인` : (singleBody ? "1건 준비됨" : "대기중");
+  tag.classList.toggle("has-logs", logCnt > 0);
+
+  document.getElementById("copyAllBtn").textContent = logCnt > 0 ? `📋 누적(${logCnt})` : "📋 전체 복사";
+
+  const previewEl = document.getElementById("emrPreviewBox");
+  if (previewEl) previewEl.textContent = logCnt > 0 ? buildAllEmr() : buildSingleEmr();
+}
+
+function toggleMulti(arr, val, normVal) {
+  if (normVal && val === normVal) return arr.includes(val) ? [] : [val];
+  let next = normVal ? arr.filter(x => x !== normVal) : [...arr];
+  return next.includes(val) ? next.filter(x => x !== val) : [...next, val];
+}
+
+function render() {
+  document.getElementById("recCnt").textContent = records.length;
+  document.getElementById("tabInput").classList.toggle("active", state.tab === "input");
+  document.getElementById("tabHist").classList.toggle("active", state.tab === "hist");
+
+  const container = document.getElementById("mainContainer");
+  const bottomBar = document.getElementById("bottomBar");
+
+  if (state.tab === "hist") {
+    bottomBar.style.display = "none";
+    const kw = state.searchKw.toLowerCase();
+    const filtered = records.filter(r =>
+      (r.ptId || "").toLowerCase().includes(kw) ||
+      (r.ptName || "").toLowerCase().includes(kw) ||
+      (r.cc || "").toLowerCase().includes(kw)
+    );
+    let html = `
+      <div class="hist-toolbar">
+        <input class="hist-search" id="histSearchInput" type="text" placeholder="환자번호, 이름, 주호소 검색..." value="${esc(state.searchKw)}" />
+        <button class="hist-csv" id="exportCsvBtn">CSV 내보내기</button>
+      </div>
+    `;
+    if (!filtered.length) {
+      html += `<div class="row-card" style="justify-content:center; color:#8b95a1; padding:30px;">저장된 ER 모니터링 기록이 없습니다.</div>`;
+    } else {
+      html += filtered.map(r => `
+        <div class="hist-card" data-uid="${r.uid}">
+          <div class="hist-info">
+            <div class="hist-title">${[r.ptId ? "#"+esc(r.ptId) : "", esc(r.ptName) || "미기재 환자"].filter(Boolean).join(" ")}</div>
+            <div class="hist-sub">${esc(r.summaryLine)}</div>
+            <div class="hist-sub" style="font-size:11px;">${r.timestamp}</div>
+          </div>
+          <button class="hist-del" data-del="${r.uid}">삭제</button>
+        </div>
+      `).join("");
+    }
+    container.innerHTML = html;
+    document.getElementById("histSearchInput").addEventListener("input", e => { state.searchKw = e.target.value; render(); });
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      if (!records.length) return alert("내보낼 기록이 없습니다.");
+      const header = ["저장시각", "환자번호", "환자이름", "주호소", "누적건수", "EMR차트내용"];
+      const rows = records.map(r => [r.timestamp, r.ptId, r.ptName, `"${(r.cc||"").replace(/"/g,'""')}"`, r.logCount || 1, `"${(r.emrText||"").replace(/"/g,'""')}"`].join(","));
+      const csv = "\uFEFF" + [header.join(","), ...rows].join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = `BLab_ER_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+    });
+    container.querySelectorAll(".hist-card").forEach(el => el.addEventListener("click", e => {
+      if (e.target.dataset.del) return;
+      const rec = records.find(x => x.uid === el.dataset.uid);
+      if (!rec) return;
+      state.tab = "input";
+      state.ptId = rec.ptId || "";
+      state.ptName = rec.ptName || "";
+      state.cc = rec.cc || "";
+      state.form = JSON.parse(JSON.stringify(rec.form || defaultForm()));
+      state.logs = JSON.parse(JSON.stringify(rec.logs || []));
+      render();
+    }));
+    container.querySelectorAll(".hist-del").forEach(btn => btn.addEventListener("click", e => {
+      e.stopPropagation();
+      records = records.filter(x => x.uid !== btn.dataset.del);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      render();
+    }));
+    return;
+  }
+
+  bottomBar.style.display = "block";
+  const f = state.form;
+
+  const mkBtns = (list, selectedArrOrVal, dataKey, isSingle = false) => list.map(it => {
+    const isSel = isSingle ? (selectedArrOrVal === it.en) : selectedArrOrVal.includes(it.en);
+    const cls = `${it.norm ? "norm-btn" : ""} ${it.warn ? "warn-btn" : ""} ${isSel ? "selected" : ""}`;
+    return `<button type="button" class="er-btn ${cls}" data-${dataKey}="${esc(it.en)}">${it.en}<br><span class="ko">(${it.ko})</span></button>`;
+  }).join("");
+
+  const timelineHtml = state.logs.length ? `
+    <div class="item-card">
+      <div class="sec-head">
+        <span class="sec-title">⏱️ 시간별 누적 타임라인 (${state.logs.length}건)</span>
+        <button type="button" class="btn-now" id="clearLogsBtn" style="color:#dc2626;">타임라인 비우기</button>
+      </div>
+      ${state.logs.map((lg, idx) => `
+        <div class="log-card ${lg.phase === "Triage" ? "triage" : ""}">
+          <div class="log-top">
+            <div>
+              <span class="log-time">${esc(lg.time)}</span>
+              <span class="log-tag ${lg.phase === "Triage" ? "triage" : "mon"}">${lg.phase === "Triage" ? "Triage · 초진" : "Monitoring · 경과"}</span>
+            </div>
+            <button type="button" class="log-del" data-dellog="${idx}">삭제</button>
+          </div>
+          <div class="log-text">${esc(lg.body)}</div>
+        </div>
+      `).join("")}
+    </div>
+  ` : "";
+
+  container.innerHTML = `
+    <div class="patient-row">
+      <div class="row-card"><span class="row-label">번호</span><input class="row-input" id="inPtId" type="text" placeholder="차트번호" value="${esc(state.ptId)}" /></div>
+      <div class="row-card"><span class="row-label">이름</span><input class="row-input" id="inPtName" type="text" placeholder="환자이름" value="${esc(state.ptName)}" /></div>
+    </div>
+    <div class="row-card">
+      <span class="row-label">주호소(CC)</span>
+      <input class="row-input left" id="inCc" type="text" placeholder="내원 사유 / 응급 주증상 (선택 입력)" value="${esc(state.cc)}" />
+    </div>
+
+    <div class="time-phase-bar">
+      <div class="time-box">
+        <span class="row-label">시각</span>
+        <input class="time-input" id="inTime" type="time" value="${esc(f.time)}" />
+        <button type="button" class="btn-now" id="nowBtn">현재</button>
+      </div>
+      <div class="seg-box">
+        <button type="button" class="${f.phase === "Triage" ? "active triage" : ""}" data-phase="Triage">🚨 초진(Triage)</button>
+        <button type="button" class="${f.phase === "Monitoring" ? "active" : ""}" data-phase="Monitoring">📈 경과</button>
+      </div>
+    </div>
+
+    <div class="preset-bar">
+      <button type="button" class="btn-all-wnl" id="allStableBtn">✨ All Stable (전체 안정)</button>
+      <button type="button" class="btn-clear" id="clearFormBtn">↺ 현재 입력 비우기</button>
+    </div>
+
+    <!-- 1. Respiratory (Airway & Breathing) -->
+    <div class="item-card">
+      <div class="sec-head">
+        <span class="sec-title">1. Respiratory (Airway & Breathing)</span>
+        <span class="sec-badge badge-clinical">Look · Listen · Feel</span>
+      </div>
+
+      <div class="sub-label clinical"><span>Airway (기도 · 다중)</span></div>
+      <div class="grid-3">${mkBtns(ER_CFG.airway, f.airway, "airway")}</div>
+
+      <div class="sub-label clinical"><span>Visual assessment (호흡 양상 · 다중)</span></div>
+      <div class="grid-3">${mkBtns(ER_CFG.respVisual, f.respVisual, "rvis")}</div>
+
+      <div class="sub-label clinical"><span>Thoracic auscultation (흉부 청진 · 다중)</span></div>
+      <div class="grid-3">${mkBtns(ER_CFG.lung, f.lung, "lung")}</div>
+
+      <div class="sub-label machine"><span>📟 Machines & Oxygenation</span></div>
+      <div class="num-grid-2">
+        <div class="num-box"><label>호흡수 (RR)</label><div class="num-inline"><input class="num-input" id="inRr" type="number" inputmode="decimal" placeholder="-" value="${esc(f.rr)}" /><span class="num-unit">회/분</span></div></div>
+        <div class="num-box"><label>산소포화도 (SpO₂)</label><div class="num-inline"><input class="num-input" id="inSpo2" type="number" inputmode="decimal" placeholder="-" value="${esc(f.spo2)}" /><span class="num-unit">%</span></div></div>
+      </div>
+      <div class="grid-3">${mkBtns(ER_CFG.o2Support, f.o2, "o2", true)}</div>
+
+      <button type="button" class="acc-toggle" id="respAdvBtn">
+        <span>+ 특수 모니터링 (ETCO₂ · ABGA · TFAST)</span>
+        <span>${f.respAdvOpen ? "▲" : "▼"}</span>
+      </button>
+      ${f.respAdvOpen ? `
+        <div class="acc-panel">
+          <div class="num-grid-2">
+            <div class="num-box"><label>Capnography (ETCO₂)</label><div class="num-inline"><input class="num-input" id="inEtco2" type="number" inputmode="decimal" placeholder="-" value="${esc(f.etco2)}" /><span class="num-unit">mmHg</span></div></div>
+            <div class="num-box"><label>ABGA (pH/PaO₂/PaCO₂)</label><div class="num-inline"><input class="num-input" id="inAbga" type="text" placeholder="예: 7.35/88/34" value="${esc(f.abga)}" style="font-size:12px;" /></div></div>
+          </div>
+          <div class="sub-label machine"><span>TFAST (흉부 초음파 · 다중)</span></div>
+          <div class="grid-3">${mkBtns(ER_CFG.tfast, f.tfast, "tfast")}</div>
+        </div>
+      ` : ""}
+    </div>
+
+    <!-- 2. Cardiovascular (Circulation) -->
+    <div class="item-card">
+      <div class="sec-head">
+        <span class="sec-title">2. Cardiovascular (Circulation)</span>
+        <span class="sec-badge badge-clinical">Look · Listen · Feel</span>
+      </div>
+
+      <div class="num-grid-3">
+        <div class="num-box"><label>심박수 (HR)</label><div class="num-inline"><input class="num-input" id="inHr" type="number" inputmode="decimal" placeholder="-" value="${esc(f.hr)}" /><span class="num-unit">bpm</span></div></div>
+        <div class="num-box"><label>체온 (Temp)</label><div class="num-inline"><input class="num-input" id="inTemp" type="number" step="0.1" inputmode="decimal" placeholder="-" value="${esc(f.temp)}" /><span class="num-unit">°C</span></div></div>
+        <div class="num-box"><label>체중 (BW)</label><div class="num-inline"><input class="num-input" id="inBw" type="number" step="0.01" inputmode="decimal" placeholder="-" value="${esc(f.bw)}" /><span class="num-unit">kg</span></div></div>
+      </div>
+
+      <div class="sub-label clinical"><span>Pulse character (맥박 성상 · 단일)</span></div>
+      <div class="grid-4">${mkBtns(ER_CFG.pulseChar, f.pulseChar, "pulse", true)}</div>
+
+      <div class="sub-label clinical"><span>Cardiac auscultation (심장 청진 · 다중)</span></div>
+      <div class="grid-4">${mkBtns(ER_CFG.heartAus, f.heartAus, "heart")}</div>
+
+      <div class="sub-label clinical"><span>MM Color / Moisture / CRT</span></div>
+      <div class="wrap">${ER_CFG.mmColor.map(it => {
+        const isSel = f.mmColor === it.en;
+        return `<button type="button" style="flex:1 1 18%;" class="er-btn ${it.norm?"norm-btn":""} ${it.warn?"warn-btn":""} ${isSel?"selected":""}" data-mmcol="${it.en}">${it.en}<br><span class="ko">(${it.ko})</span></button>`;
+      }).join("")}</div>
+      <div class="grid-2">${mkBtns(ER_CFG.mmMoist, f.mmMoist, "mmmoist", true)}</div>
+      <div class="grid-3">${mkBtns(ER_CFG.crt, f.crt, "crt", true)}</div>
+
+      <div class="sub-label clinical"><span>초진 응급 처치 태그 (다중)</span></div>
+      <div class="grid-2">${mkBtns(ER_CFG.erQuick, f.erQuick, "erquick")}</div>
+
+      <div class="sub-label machine"><span>📟 Blood Pressure & Lactate</span></div>
+      <div class="num-grid-3">
+        <div class="num-box"><label>SBP (수축기)</label><div class="num-inline"><input class="num-input" id="inSbp" type="number" inputmode="decimal" placeholder="-" value="${esc(f.sbp)}" /><span class="num-unit">mmHg</span></div></div>
+        <div class="num-box"><label>MAP (평균)</label><div class="num-inline"><input class="num-input" id="inMap" type="number" inputmode="decimal" placeholder="-" value="${esc(f.map)}" /><span class="num-unit">mmHg</span></div></div>
+        <div class="num-box"><label>DBP (이완기)</label><div class="num-inline"><input class="num-input" id="inDbp" type="number" inputmode="decimal" placeholder="-" value="${esc(f.dbp)}" /><span class="num-unit">mmHg</span></div></div>
+      </div>
+      <div class="num-box"><label>혈중 젖산 (Lactate)</label><div class="num-inline"><input class="num-input" id="inLac" type="number" step="0.1" inputmode="decimal" placeholder="-" value="${esc(f.lactate)}" /><span class="num-unit">mmol/L</span></div></div>
+
+      <button type="button" class="acc-toggle" id="cvAdvBtn">
+        <span>+ 특수 모니터링 (ECG · UOP · CVP)</span>
+        <span>${f.cvAdvOpen ? "▲" : "▼"}</span>
+      </button>
+      ${f.cvAdvOpen ? `
+        <div class="acc-panel">
+          <div class="sub-label machine"><span>ECG (심전도 · 다중)</span></div>
+          <div class="grid-3">${mkBtns(ER_CFG.ecg, f.ecg, "ecg")}</div>
+          <div class="num-grid-2">
+            <div class="num-box"><label>Urine output (UOP)</label><div class="num-inline"><input class="num-input" id="inUop" type="number" step="0.1" inputmode="decimal" placeholder="-" value="${esc(f.uop)}" /><span class="num-unit">mL/kg/hr</span></div></div>
+            <div class="num-box"><label>CVP (중심정맥압)</label><div class="num-inline"><input class="num-input" id="inCvp" type="number" step="0.1" inputmode="decimal" placeholder="-" value="${esc(f.cvp)}" /><span class="num-unit">cmH₂O</span></div></div>
+          </div>
+        </div>
+      ` : ""}
+    </div>
+
+    <!-- 3. Level of Consciousness (LOC) -->
+    <div class="item-card">
+      <div class="sec-head">
+        <span class="sec-title">3. Level of Consciousness (LOC)</span>
+        <span class="sec-badge badge-clinical">의식 · 신경</span>
+      </div>
+      <div class="grid-2">${mkBtns(ER_CFG.loc, f.loc, "loc", true)}</div>
+      <div class="sub-label clinical"><span>동공 / 발작 태그 (다중 · 선택)</span></div>
+      <div class="wrap">${ER_CFG.neuroTags.map(it => {
+        const isSel = f.neuroTags.includes(it.en);
+        return `<button type="button" style="flex:1 1 30%;" class="er-btn ${it.norm?"norm-btn":""} ${it.warn?"warn-btn":""} ${isSel?"selected":""}" data-neuro="${it.en}">${it.en}<br><span class="ko">(${it.ko})</span></button>`;
+      }).join("")}</div>
+    </div>
+
+    <!-- 추가 메모 & 누적 추가 버튼 -->
+    <div class="item-card">
+      <div class="sub-label"><span>처치 / 추가 메모 (해당 시각 기록에 포함)</span></div>
+      <input class="note-input" id="inNote" type="text" placeholder="예: Furosemide 2mg/kg IV, O2 cage 입실" value="${esc(f.note)}" />
+      <button type="button" class="btn-add-log" id="addLogBtn">➕ [${esc(f.time || "--:--")} · ${f.phase === "Triage" ? "초진" : "경과"}] 타임라인에 누적 추가</button>
+    </div>
+
+    ${timelineHtml}
+
+    <div class="item-card">
+      <div class="sec-head"><span class="sec-title">📋 EMR 차트 출력 미리보기</span></div>
+      <div class="emr-preview" id="emrPreviewBox"></div>
+    </div>
+  `;
+
+  // 텍스트/숫자 입력 바인딩 (포커스 유지)
+  const bindVal = (id, setter) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("input", e => { setter(e.target.value); updatePreview(); });
+  };
+  bindVal("inPtId", v => state.ptId = v);
+  bindVal("inPtName", v => state.ptName = v);
+  bindVal("inCc", v => state.cc = v);
+  bindVal("inTime", v => {
+    f.time = v;
+    const btn = document.getElementById("addLogBtn");
+    if (btn) btn.textContent = `➕ [${f.time || "--:--"} · ${f.phase === "Triage" ? "초진" : "경과"}] 타임라인에 누적 추가`;
+  });
+  bindVal("inRr", v => f.rr = v);
+  bindVal("inSpo2", v => f.spo2 = v);
+  bindVal("inEtco2", v => f.etco2 = v);
+  bindVal("inAbga", v => f.abga = v);
+  bindVal("inHr", v => f.hr = v);
+  bindVal("inTemp", v => f.temp = v);
+  bindVal("inBw", v => f.bw = v);
+  bindVal("inSbp", v => f.sbp = v);
+  bindVal("inMap", v => f.map = v);
+  bindVal("inDbp", v => f.dbp = v);
+  bindVal("inLac", v => f.lactate = v);
+  bindVal("inUop", v => f.uop = v);
+  bindVal("inCvp", v => f.cvp = v);
+  bindVal("inNote", v => f.note = v);
+
+  document.getElementById("nowBtn").addEventListener("click", () => { f.time = getNowHHMM(); render(); });
+  container.querySelectorAll("[data-phase]").forEach(b => b.addEventListener("click", () => { f.phase = b.dataset.phase; render(); }));
+  document.getElementById("allStableBtn").addEventListener("click", () => { state.form = stableForm(f.time, f.phase); render(); });
+  document.getElementById("clearFormBtn").addEventListener("click", () => { state.form = defaultForm(); render(); });
+
+  // 버튼 토글 바인딩
+  container.querySelectorAll("[data-airway]").forEach(b => b.addEventListener("click", () => { f.airway = toggleMulti(f.airway, b.dataset.airway, "Patent"); render(); }));
+  container.querySelectorAll("[data-rvis]").forEach(b => b.addEventListener("click", () => { f.respVisual = toggleMulti(f.respVisual, b.dataset.rvis, "Eupnea"); render(); }));
+  container.querySelectorAll("[data-lung]").forEach(b => b.addEventListener("click", () => { f.lung = toggleMulti(f.lung, b.dataset.lung, "Clear"); render(); }));
+  container.querySelectorAll("[data-o2]").forEach(b => b.addEventListener("click", () => { f.o2 = (f.o2 === b.dataset.o2) ? null : b.dataset.o2; render(); }));
+  container.querySelectorAll("[data-tfast]").forEach(b => b.addEventListener("click", () => { f.tfast = toggleMulti(f.tfast, b.dataset.tfast, "Negative"); render(); }));
+  document.getElementById("respAdvBtn").addEventListener("click", () => { f.respAdvOpen = !f.respAdvOpen; render(); });
+
+  container.querySelectorAll("[data-pulse]").forEach(b => b.addEventListener("click", () => { f.pulseChar = (f.pulseChar === b.dataset.pulse) ? null : b.dataset.pulse; render(); }));
+  container.querySelectorAll("[data-heart]").forEach(b => b.addEventListener("click", () => { f.heartAus = toggleMulti(f.heartAus, b.dataset.heart, "Normal"); render(); }));
+  container.querySelectorAll("[data-mmcol]").forEach(b => b.addEventListener("click", () => { f.mmColor = (f.mmColor === b.dataset.mmcol) ? null : b.dataset.mmcol; render(); }));
+  container.querySelectorAll("[data-mmmoist]").forEach(b => b.addEventListener("click", () => { f.mmMoist = (f.mmMoist === b.dataset.mmmoist) ? null : b.dataset.mmmoist; render(); }));
+  container.querySelectorAll("[data-crt]").forEach(b => b.addEventListener("click", () => { f.crt = (f.crt === b.dataset.crt) ? null : b.dataset.crt; render(); }));
+  container.querySelectorAll("[data-erquick]").forEach(b => b.addEventListener("click", () => { f.erQuick = toggleMulti(f.erQuick, b.dataset.erquick, null); render(); }));
+  container.querySelectorAll("[data-ecg]").forEach(b => b.addEventListener("click", () => { f.ecg = toggleMulti(f.ecg, b.dataset.ecg, "NSR"); render(); }));
+  document.getElementById("cvAdvBtn").addEventListener("click", () => { f.cvAdvOpen = !f.cvAdvOpen; render(); });
+
+  container.querySelectorAll("[data-loc]").forEach(b => b.addEventListener("click", () => { f.loc = (f.loc === b.dataset.loc) ? null : b.dataset.loc; render(); }));
+  container.querySelectorAll("[data-neuro]").forEach(b => b.addEventListener("click", () => { f.neuroTags = toggleMulti(f.neuroTags, b.dataset.neuro, "Pupils/PLR Normal"); render(); }));
+
+  // 타임라인 추가/삭제
+  document.getElementById("addLogBtn").addEventListener("click", () => {
+    const body = formatEntryBody(f);
+    if (!body) return alert("누적할 항목을 하나 이상 선택하거나 입력해 주세요.");
+    state.logs.push({ time: f.time || getNowHHMM(), phase: f.phase, body });
+    // 다음 모니터링 기록 편의를 위해 자동으로 경과(Monitoring) 모드 & 현재 시각 갱신, 메모만 비움
+    f.phase = "Monitoring";
+    f.time = getNowHHMM();
+    f.note = "";
+    render();
+  });
+
+  const clearLogsBtn = document.getElementById("clearLogsBtn");
+  if (clearLogsBtn) clearLogsBtn.addEventListener("click", () => {
+    if (confirm("누적된 타임라인을 모두 비울까요?")) { state.logs = []; render(); }
+  });
+
+  container.querySelectorAll("[data-dellog]").forEach(btn => btn.addEventListener("click", () => {
+    state.logs.splice(Number(btn.dataset.dellog), 1);
+    render();
+  }));
+
+  updatePreview();
+}
+
+document.getElementById("tabInput").addEventListener("click", () => { state.tab = "input"; render(); });
+document.getElementById("tabHist").addEventListener("click", () => { state.tab = "hist"; render(); });
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  if (state.logs.length && !confirm("환자 정보와 누적 타임라인을 모두 초기화할까요?")) return;
+  state.ptId = ""; state.ptName = ""; state.cc = "";
+  state.form = defaultForm(); state.logs = [];
+  render();
+});
+
+document.getElementById("saveBtn").addEventListener("click", () => {
+  const hasLogs = state.logs.length > 0;
+  const emrText = hasLogs ? buildAllEmr() : buildSingleEmr();
+  if (!hasLogs && !formatEntryBody(state.form)) return alert("저장할 모니터링 내용이 없습니다.");
+  const now = new Date();
+  const ts = `${now.getMonth()+1}/${now.getDate()} ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+  const cnt = hasLogs ? state.logs.length : 1;
+  records.unshift({
+    uid: String(Date.now()), timestamp: ts,
+    ptId: state.ptId.trim(), ptName: state.ptName.trim(), cc: state.cc.trim(),
+    logCount: cnt,
+    summaryLine: `🚨 ER ABC-LOC · ${cnt}건 기록${state.cc.trim() ? " · " + state.cc.trim() : ""}`,
+    emrText, form: JSON.parse(JSON.stringify(state.form)), logs: JSON.parse(JSON.stringify(state.logs))
+  });
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+  render();
+  const b = document.getElementById("saveBtn");
+  b.textContent = "✓ 저장됨";
+  setTimeout(() => b.textContent = "💾 저장", 1100);
+});
+
+document.getElementById("copyOneBtn").addEventListener("click", () => {
+  navigator.clipboard.writeText(buildSingleEmr()).then(() => {
+    const b = document.getElementById("copyOneBtn");
+    b.textContent = "✓ 복사됨";
+    setTimeout(() => b.textContent = "📋 현재 1건", 1100);
+  });
+});
+
+document.getElementById("copyAllBtn").addEventListener("click", () => {
+  navigator.clipboard.writeText(buildAllEmr()).then(() => {
+    const b = document.getElementById("copyAllBtn");
+    const prev = b.textContent;
+    b.textContent = "✓ 복사됨";
+    setTimeout(() => b.textContent = prev, 1100);
+  });
+});
+
+render();
+</script>
+</body>
+</html>
