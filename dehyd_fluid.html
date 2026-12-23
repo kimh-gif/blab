@@ -1,0 +1,2542 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>탈수 / 수액 속도 (Dehyd Fluid) · B-Lab</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e5e8eb;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #64748b;
+      --primary: #1b64da;
+      --primary-dark: #1551b5;
+      --primary-soft: #eef4ff;
+      --primary-border: #c7dcff;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --success-border: #a7f3d0;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --warn-border: #fde68a;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    body {
+      padding-bottom: calc(132px + env(safe-area-inset-bottom));
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px 16px 10px;
+    }
+
+    body.in-iframe .title-row {
+      display: none;
+    }
+
+    body.in-iframe .topbar-inner {
+      padding: 8px 14px;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      padding: 2px 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .home-link {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .home-link:hover {
+      background: var(--surface-soft);
+    }
+
+    /* Main Sub-tabs */
+    .subtabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .subtab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .subtab-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Container */
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px 14px 24px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .card-subtotal {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .card-subtotal.minus {
+      color: var(--success);
+      background: var(--success-soft);
+    }
+
+    .card-subtotal.neutral {
+      color: var(--text-sub);
+      background: var(--surface-soft);
+    }
+
+    /* Mode Switcher */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .mode-btn {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 11px 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .mode-btn span {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .mode-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .mode-btn.active strong {
+      color: var(--primary-dark);
+    }
+
+    /* Form Grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field {
+      min-width: 0;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 5px;
+    }
+
+    .field label .req {
+      color: var(--danger);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="search"] {
+      width: 100%;
+      height: 40px;
+      padding: 0 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14.5px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(27, 100, 218, 0.12);
+    }
+
+    .input-unit {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-unit input {
+      padding-right: 46px;
+    }
+
+    .input-unit .unit {
+      position: absolute;
+      right: 11px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .input-unit.wide-unit input {
+      padding-right: 68px;
+    }
+
+    .delta-bw-row {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-sub);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      border-radius: 9px;
+    }
+
+    .delta-badge {
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .delta-badge.loss {
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .delta-badge.gain {
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+    }
+
+    .delta-badge.flat {
+      color: var(--success);
+      background: var(--success-soft);
+    }
+
+    /* Segmented Pills / Quick Buttons */
+    .seg {
+      display: flex;
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    .seg button {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 7px 6px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .seg button.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .chip {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-sub);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .chip:hover {
+      background: var(--surface-soft);
+    }
+
+    .chip.active {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .chip.soft {
+      border-color: var(--primary-border);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    .chip.warn {
+      border-color: var(--warn-border);
+      background: var(--warn-soft);
+      color: #92400e;
+    }
+
+    .inline-hour-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+    }
+
+    .inline-hour-wrap input {
+      width: 64px;
+      height: 32px;
+      font-size: 13px;
+      padding: 0 8px;
+      text-align: center;
+    }
+
+    .inline-hour-wrap span {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* Hint & Callouts */
+    .hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      line-height: 1.45;
+    }
+
+    .callout {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      line-height: 1.45;
+      font-weight: 600;
+    }
+
+    .callout.warn {
+      background: var(--warn-soft);
+      border: 1px solid var(--warn-border);
+      color: #92400e;
+    }
+
+    .callout.info {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary-dark);
+    }
+
+    .callout.success {
+      background: var(--success-soft);
+      border: 1px solid var(--success-border);
+      color: #065f46;
+    }
+
+    .callout.danger {
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      color: #991b1b;
+    }
+
+    /* Quick Episode Bar */
+    .quick-loss-box {
+      background: var(--surface-soft);
+      border: 1px dashed var(--border-strong);
+      border-radius: 11px;
+      padding: 9px 10px;
+      margin-top: 10px;
+    }
+
+    .quick-loss-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 7px;
+      flex-wrap: wrap;
+    }
+
+    .quick-loss-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .coef-group {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .coef-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-sub);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .coef-btn.active {
+      background: var(--text);
+      color: #fff;
+      border-color: var(--text);
+    }
+
+    /* Dynamic Entry Rows */
+    .entry-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .entry-row {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px;
+    }
+
+    .entry-main {
+      display: grid;
+      grid-template-columns: 1fr 112px 32px;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .entry-main input {
+      height: 36px;
+      font-size: 13.5px;
+      background: var(--surface);
+    }
+
+    .del-btn {
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .del-btn:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .entry-meta {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .entry-controls {
+      display: inline-flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .mini-toggle {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-sub);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .mini-toggle.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .mini-toggle.active-80 {
+      background: #0d9488;
+      border-color: #0d9488;
+      color: #fff;
+    }
+
+    .entry-hint {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .entry-hint.poly { color: var(--warn); }
+    .entry-hint.oligo { color: var(--danger); }
+    .entry-hint.norm { color: var(--success); }
+
+    .add-row-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 9px;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .add-row-btn:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+    }
+
+    /* Section divider inside Card 4 */
+    .sub-block-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .sub-block-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .iv-box {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      border-radius: 11px;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+
+    .iv-input-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .iv-unit-toggle {
+      display: inline-flex;
+      border: 1px solid var(--primary-border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .iv-unit-toggle button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 9px 10px;
+      cursor: pointer;
+    }
+
+    .iv-unit-toggle button.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* Balance Card */
+    .balance-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .stat-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px;
+    }
+
+    .stat-box .lbl {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .stat-box .val {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .stat-box .sub {
+      font-size: 11.5px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .net-hero {
+      border-radius: 12px;
+      padding: 12px 13px;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .net-hero.neg {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+    }
+
+    .net-hero.pos {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+    }
+
+    .net-hero.zero {
+      background: var(--success-soft);
+      border-color: var(--success-border);
+    }
+
+    .net-hero .net-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .net-hero .net-num {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .net-hero.neg .net-num { color: var(--danger); }
+    .net-hero.pos .net-num { color: var(--primary-dark); }
+    .net-hero.zero .net-num { color: var(--success); }
+
+    .net-hero .net-sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      text-align: right;
+    }
+
+    .bw-compare {
+      margin-top: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 12.5px;
+    }
+
+    .bw-compare-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px 0;
+    }
+
+    .bw-compare-row strong {
+      font-weight: 800;
+    }
+
+    .rollover-check {
+      margin-top: 11px;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 10px 11px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      cursor: pointer;
+    }
+
+    .rollover-check input {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .rollover-check strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .rollover-check span {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Breakdown Summary */
+    .breakdown-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+    }
+
+    .breakdown-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .breakdown-item:last-child {
+      border-bottom: none;
+      font-weight: 800;
+      color: var(--primary-dark);
+      padding-top: 8px;
+    }
+
+    /* EMR Preview */
+    .emr-pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px;
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0;
+    }
+
+    /* Persistent Bottom Bar */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 60;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(12px);
+      border-top: 2.5px solid var(--primary);
+      box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.08);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    }
+
+    .bottom-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .result-line {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .result-main {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .result-rate {
+      font-size: 23px;
+      font-weight: 900;
+      color: var(--primary-dark);
+      letter-spacing: -0.02em;
+    }
+
+    .result-kg {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .result-tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--warn-soft);
+      color: #92400e;
+      border: 1px solid var(--warn-border);
+    }
+
+    .result-tag.stop {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+
+    .result-sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 0.75fr 1fr 1.25fr;
+      gap: 7px;
+    }
+
+    .btn {
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn:hover { background: var(--surface-soft); }
+
+    .btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn.primary:hover { background: var(--primary-dark); }
+
+    .btn.soft {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      color: var(--primary-dark);
+    }
+
+    .btn.danger-outline {
+      color: var(--danger);
+      border-color: var(--danger-border);
+      background: var(--surface);
+    }
+
+    /* Saved Records */
+    .records-toolbar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .record-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .record-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .record-name {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .record-mode {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid var(--primary-border);
+      white-space: nowrap;
+    }
+
+    .record-mode.io {
+      background: #f0fdfa;
+      color: #0f766e;
+      border-color: #99f6e4;
+    }
+
+    .record-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+    }
+
+    .record-summary {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      margin-bottom: 9px;
+    }
+
+    .record-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 0.7fr;
+      gap: 6px;
+    }
+
+    .record-actions .btn {
+      height: 35px;
+      font-size: 12.5px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: #0f172a;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 999px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 100;
+      white-space: nowrap;
+    }
+
+    body.in-iframe .toast {
+      top: 62px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (min-width: 600px) {
+      .bottom-inner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .btn-row {
+        width: 310px;
+        flex-shrink: 0;
+      }
+      body {
+        padding-bottom: calc(96px + env(safe-area-inset-bottom));
+      }
+    }
+
+    @media (max-width: 420px) {
+      .grid-2 { gap: 8px; }
+      .entry-main {
+        grid-template-columns: 1fr 94px 28px;
+        gap: 5px;
+      }
+      .inline-hour-wrap { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="title-row">
+        <div class="brand">
+          <span class="brand-title">💧 탈수 / 수액 속도</span>
+          <span class="brand-badge">Dehyd Fluid</span>
+        </div>
+        <a class="home-link" id="homeLink" href="B-Lab.html">← B-Lab</a>
+      </div>
+      <div class="subtabs">
+        <button class="subtab-btn active" id="tabCalcBtn" type="button">수액 계산</button>
+        <button class="subtab-btn" id="tabRecordsBtn" type="button">📁 저장기록 (<span id="recordCount">0</span>)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== CALCULATOR VIEW ==================== -->
+    <section id="calcView">
+      <!-- Patient Info Card -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🐾 환자 정보</div>
+        </div>
+        <div class="grid-2" style="margin-bottom: 10px;">
+          <div class="field">
+            <label for="chartNo">차트번호</label>
+            <input type="text" id="chartNo" placeholder="예: 12345" />
+          </div>
+          <div class="field">
+            <label for="patientName">환자이름</label>
+            <input type="text" id="patientName" placeholder="예: 초코" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="bw">현재 체중 (BW) <span class="req">*</span></label>
+            <div class="input-unit">
+              <input type="number" id="bw" inputmode="decimal" step="0.01" min="0" placeholder="0.00" />
+              <span class="unit">kg</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="prevBw">직전 체중 (선택 · Δ체중 비교)</label>
+            <div class="input-unit">
+              <input type="number" id="prevBw" inputmode="decimal" step="0.01" min="0" placeholder="0.00" />
+              <span class="unit">kg</span>
+            </div>
+          </div>
+        </div>
+        <div class="delta-bw-row hidden" id="deltaBwRow">
+          <span>실제 체중 변화 (현재 − 직전)</span>
+          <span class="delta-badge flat" id="deltaBwBadge">0.00 kg</span>
+        </div>
+      </div>
+
+      <!-- Mode Selector -->
+      <div class="mode-switch">
+        <button type="button" class="mode-btn active" id="modeStdBtn">
+          <strong>💧 일반 수액 (Standard)</strong>
+          <span>유지 + 탈수 + 추가손실 − 유입</span>
+        </button>
+        <button type="button" class="mode-btn" id="modeIoBtn">
+          <strong>⚖️ I/O 모드 (Ins &amp; Outs)</strong>
+          <span>Base Out + 감지손실 + 탈수 − 유입</span>
+        </button>
+      </div>
+
+      <!-- ============ STANDARD CARD 1: Maintenance ============ -->
+      <div class="card std-only" id="stdMaintCard">
+        <div class="card-header">
+          <div class="card-title"><span class="step-badge">1</span>유지 수액 (Maintenance)</div>
+          <span class="card-subtotal" id="stdMaintSubtotal">-- mL/hr</span>
+        </div>
+        <div class="seg">
+          <button type="button" class="active" data-maint-mode="rer">RER 선형식 (기본)</button>
+          <button type="button" data-maint-mode="custom">직접 지정 (mL/kg/hr)</button>
+        </div>
+
+        <div id="maintRerPanel">
+          <div class="hint" style="margin-top:0;">공식: <strong>(30 × BW + 70) ÷ 24</strong> (정상 호흡·소변 손실 포함)</div>
+          <div class="chip-row" id="maintMultRow">
+            <span style="font-size:12px;font-weight:700;color:var(--text-muted);margin-right:2px;">배수:</span>
+            <button type="button" class="chip" data-mult="0.5">0.5x</button>
+            <button type="button" class="chip" data-mult="0.75">0.75x</button>
+            <button type="button" class="chip active" data-mult="1">1x</button>
+            <button type="button" class="chip" data-mult="1.5">1.5x</button>
+            <button type="button" class="chip" data-mult="2">2x</button>
+          </div>
+          <div class="hint" id="maintMultHint">※ 심장병·과수화 위험 환자는 0.5x~0.75x 감량 또는 직접 지정을 고려하세요.</div>
+        </div>
+
+        <div id="maintCustomPanel" class="hidden">
+          <div class="field">
+            <label for="customMaintRate">지정 유지 속도</label>
+            <div class="input-unit wide-unit">
+              <input type="number" id="customMaintRate" inputmode="decimal" step="0.1" min="0" value="2.0" />
+              <span class="unit">mL/kg/hr</span>
+            </div>
+          </div>
+          <div class="chip-row" id="customRateChips">
+            <button type="button" class="chip" data-crate="1.0">1.0</button>
+            <button type="button" class="chip" data-crate="1.5">1.5</button>
+            <button type="button" class="chip active" data-crate="2.0">2.0</button>
+            <button type="button" class="chip" data-crate="2.5">2.5</button>
+            <button type="button" class="chip" data-crate="3.0">3.0</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ I/O CARD 1: Block Time & Base Out ============ -->
+      <div class="card io-only hidden" id="ioBaseCard">
+        <div class="card-header">
+          <div class="card-title"><span class="step-badge">1</span>평가 블록 시간 &amp; Base Out</div>
+          <span class="card-subtotal" id="ioBaseSubtotal">-- mL/hr</span>
+        </div>
+
+        <div class="field" style="margin-bottom:12px;">
+          <label>평가 / 처방 블록 시간 (N시간)</label>
+          <div class="chip-row" id="ioHourChips" style="margin-top:0;">
+            <button type="button" class="chip" data-iohr="1">1h</button>
+            <button type="button" class="chip" data-iohr="2">2h</button>
+            <button type="button" class="chip active" data-iohr="4">4h</button>
+            <button type="button" class="chip" data-iohr="6">6h</button>
+            <button type="button" class="chip" data-iohr="8">8h</button>
+            <button type="button" class="chip" data-iohr="12">12h</button>
+            <button type="button" class="chip" data-iohr="18">18h</button>
+            <button type="button" class="chip" data-iohr="24">24h</button>
+            <span class="inline-hour-wrap">
+              <input type="number" id="ioHoursInput" inputmode="decimal" step="0.5" min="0.5" value="4" />
+              <span>hr</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>기본 손실 (Base Out)</label>
+          <div class="seg" style="margin-bottom:8px;">
+            <button type="button" class="active" data-base-mode="insensible">불감 20mL/kg/d</button>
+            <button type="button" data-base-mode="rer">RER 보정 (다뇨)</button>
+            <button type="button" data-base-mode="manual">직접 입력</button>
+          </div>
+          <div id="baseManualPanel" class="hidden">
+            <div class="input-unit wide-unit">
+              <input type="number" id="baseManualRate" inputmode="decimal" step="0.1" min="0" placeholder="0.0" />
+              <span class="unit">mL/hr</span>
+            </div>
+          </div>
+          <div class="hint" id="ioBaseHint">※ 정석 기준: 불감 손실 20 mL/kg/day ÷ 24 (정상 소변량은 아래 UOP 실측으로 대체)</div>
+        </div>
+      </div>
+
+      <!-- ============ SHARED CARD 2: Dehydration ============ -->
+      <div class="card" id="dehydCard">
+        <div class="card-header">
+          <div class="card-title"><span class="step-badge">2</span>탈수 교정 (Dehydration · 선택)</div>
+          <span class="card-subtotal neutral" id="dehydSubtotal">0.0 mL/hr</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="dehydPct">탈수율 (%)</label>
+            <div class="input-unit">
+              <input type="number" id="dehydPct" inputmode="decimal" step="0.5" min="0" max="20" value="0" />
+              <span class="unit">%</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="dehydHours">교정 시간 (hr)</label>
+            <div class="input-unit">
+              <input type="number" id="dehydHours" inputmode="decimal" step="1" min="1" value="24" />
+              <span class="unit">hr</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="chip-row" id="dehydPctChips">
+          <button type="button" class="chip active" data-dpct="0">0%</button>
+          <button type="button" class="chip" data-dpct="5">5%</button>
+          <button type="button" class="chip" data-dpct="8">8%</button>
+          <button type="button" class="chip" data-dpct="10">10%</button>
+          <button type="button" class="chip" data-dpct="12">12%</button>
+        </div>
+
+        <div class="chip-row" id="dehydHourChips">
+          <span style="font-size:11.5px;font-weight:700;color:var(--text-muted);">시간:</span>
+          <button type="button" class="chip" data-dhr="6">6h</button>
+          <button type="button" class="chip" data-dhr="12">12h</button>
+          <button type="button" class="chip active" data-dhr="24">24h</button>
+          <button type="button" class="chip" data-dhr="36">36h</button>
+          <button type="button" class="chip" data-dhr="48">48h</button>
+        </div>
+
+        <div class="hint">5%: 점막 건조 · 8%: 피부탄력 저하 · 10%: 안구함몰 | 심장병·과부하 위험 시 36~48h로 지연 교정</div>
+      </div>
+
+      <!-- ============ CARD 3: Sensible / Ongoing Losses ============ -->
+      <div class="card" id="lossCard">
+        <div class="card-header">
+          <div class="card-title"><span class="step-badge">3</span><span id="lossCardTitle">지속 손실 (Ongoing Losses)</span></div>
+          <span class="card-subtotal neutral" id="lossSubtotal">0.0 mL/hr</span>
+        </div>
+
+        <div class="std-only" id="stdLossHourBox" style="margin-bottom:10px;">
+          <div style="font-size:12px;font-weight:700;color:var(--text-sub);margin-bottom:5px;">손실/유입 기준 시간</div>
+          <div class="chip-row" id="stdHourChips" style="margin-top:0;">
+            <button type="button" class="chip active" data-stdhr="4">4h</button>
+            <button type="button" class="chip" data-stdhr="6">6h</button>
+            <button type="button" class="chip" data-stdhr="8">8h</button>
+            <button type="button" class="chip" data-stdhr="12">12h</button>
+            <button type="button" class="chip" data-stdhr="24">24h</button>
+            <span class="inline-hour-wrap">
+              <input type="number" id="stdHoursInput" inputmode="decimal" step="0.5" min="0.5" value="4" />
+              <span>hr</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="entry-list" id="lossEntryList"></div>
+
+        <div class="quick-loss-box">
+          <div class="quick-loss-top">
+            <span class="quick-loss-label">⚡ 구토·설사 1회 추정 추가 (mL/kg)</span>
+            <span class="coef-group" id="episodeCoefGroup">
+              <button type="button" class="coef-btn" data-coef="2">2</button>
+              <button type="button" class="coef-btn active" data-coef="3">3</button>
+              <button type="button" class="coef-btn" data-coef="4">4</button>
+            </span>
+          </div>
+          <div class="chip-row" style="margin-top:0;">
+            <button type="button" class="chip warn" id="addVomitBtn">+ 구토 1회 (<span id="vomitEstMl">-</span>)</button>
+            <button type="button" class="chip warn" id="addDiarrheaBtn">+ 설사 1회 (<span id="diarrheaEstMl">-</span>)</button>
+          </div>
+        </div>
+
+        <button type="button" class="add-row-btn" id="addLossBtn">+ 손실 항목 직접 추가 (배액·출혈 등)</button>
+        <div class="hint" id="lossCardHint">※ 일반 모드에서는 유지 수액에 정상 불감 손실이 포함되므로, 구토·설사 등 병적 추가 손실만 입력하세요.</div>
+      </div>
+
+      <!-- ============ CARD 4: Ins ============ -->
+      <div class="card" id="insCard">
+        <div class="card-header">
+          <div class="card-title"><span class="step-badge">4</span><span id="insCardTitle">기타 수분 유입 차감 (Other Ins)</span></div>
+          <span class="card-subtotal minus" id="insSubtotal">-0.0 mL/hr</span>
+        </div>
+
+        <div class="io-only hidden iv-box" id="ioIvBox">
+          <div class="sub-block-label">
+            <span>💧 투여중인 IV 수액 (<span class="io-hr-lbl">지난 4시간</span>)</span>
+            <span class="sub-block-tag">정산(Net) 전용</span>
+          </div>
+          <div class="iv-input-row">
+            <input type="number" id="ioIvValue" inputmode="decimal" step="0.1" min="0" placeholder="0.0" style="background:#fff;" />
+            <div class="iv-unit-toggle" id="ioIvUnitToggle">
+              <button type="button" class="active" data-ivunit="block">mL</button>
+              <button type="button" data-ivunit="rate">mL/hr</button>
+            </div>
+          </div>
+          <div class="hint" id="ioIvHint" style="margin-top:6px;color:var(--primary-dark);">입력 시 지난 블록 수분 균형(Net Balance)에 반영됩니다.</div>
+        </div>
+
+        <div class="sub-block-label">
+          <span>🥤 기타 수분 유입 (음수 · 리퀴드 · CRI · 주사)</span>
+          <span class="sub-block-tag" id="otherInsTag">속도에서 차감</span>
+        </div>
+
+        <div class="chip-row" style="margin-top:2px;">
+          <button type="button" class="chip soft" data-preset="water">+ 음수</button>
+          <button type="button" class="chip soft" data-preset="liquid">+ 리퀴드 (80%)</button>
+          <button type="button" class="chip soft" data-preset="cri">+ CRI (mL/hr)</button>
+          <button type="button" class="chip soft" data-preset="flush">+ 주사/플러싱</button>
+        </div>
+
+        <div class="entry-list" id="otherInsList"></div>
+        <button type="button" class="add-row-btn" id="addOtherInsBtn">+ 유입 항목 직접 추가</button>
+        <div class="hint">※ '80% 환산'을 켜면 리퀴드·습식사료 등의 입력량을 수분 80%로 자동 계산합니다.</div>
+      </div>
+
+      <!-- ============ I/O CARD 5: Balance Check & Rollover ============ -->
+      <div class="card io-only hidden" id="ioBalanceCard">
+        <div class="card-header">
+          <div class="card-title"><span class="step-badge">5</span>📊 <span class="io-hr-lbl">지난 4시간</span> 수분 균형 정산 (I/O Balance)</div>
+        </div>
+
+        <div class="balance-grid">
+          <div class="stat-box">
+            <div class="lbl">총 OUT (Base + 감지 손실)</div>
+            <div class="val" id="balOutMl">-- mL</div>
+            <div class="sub" id="balOutRate">-- mL/hr</div>
+          </div>
+          <div class="stat-box">
+            <div class="lbl">총 IN (IV + 기타 유입)</div>
+            <div class="val" id="balInMl">-- mL</div>
+            <div class="sub" id="balInRate">-- mL/hr</div>
+          </div>
+        </div>
+
+        <div class="net-hero zero" id="netHeroBox">
+          <div>
+            <div class="net-title">Net Balance (IN − OUT)</div>
+            <div class="net-num" id="netMlText">-- mL</div>
+          </div>
+          <div class="net-sub" id="netRateText">-- mL/hr<br/>-- mL/kg/hr</div>
+        </div>
+
+        <div class="bw-compare hidden" id="bwCompareBox">
+          <div class="bw-compare-row">
+            <span>계산상 수화 변화 (Net ÷ 1000)</span>
+            <strong id="expDeltaBw">-- kg</strong>
+          </div>
+          <div class="bw-compare-row">
+            <span>실제 체중 변화 (현재 − 직전)</span>
+            <strong id="actDeltaBw">-- kg</strong>
+          </div>
+          <div class="bw-compare-row">
+            <span>차이 (실제 − 계산)</span>
+            <strong id="bwGapText">-- mL</strong>
+          </div>
+        </div>
+        <div class="callout hidden" id="bwCompareCallout"></div>
+
+        <label class="rollover-check" for="ioRollover">
+          <input type="checkbox" id="ioRollover" />
+          <div>
+            <strong>지난 Net 부족/과잉분을 다음 블록 속도에 반영</strong>
+            <span>부족(−)이면 다음 블록에 보충하고, 과잉(+)이면 감량합니다. 호흡수·폐음·체중 변화를 확인한 뒤 체크하세요.</span>
+          </div>
+        </label>
+        <div class="callout warn hidden" id="rolloverWarn"></div>
+      </div>
+
+      <!-- ============ SUMMARY & EMR PREVIEW ============ -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📋 계산 요약 &amp; EMR 미리보기</div>
+        </div>
+        <div class="breakdown-list" id="breakdownList" style="margin-bottom:12px;"></div>
+        <pre class="emr-pre" id="emrPreview">현재 체중(kg)을 입력하면 계산 결과와 EMR 기록이 생성됩니다.</pre>
+      </div>
+    </section>
+
+    <!-- ==================== SAVED RECORDS VIEW ==================== -->
+    <section id="recordsView" class="hidden">
+      <div class="records-toolbar">
+        <input type="search" id="recordSearch" placeholder="차트번호 또는 환자이름 검색..." />
+        <button type="button" class="btn danger-outline" id="clearRecordsBtn" style="padding:0 12px;flex-shrink:0;">전체 삭제</button>
+      </div>
+      <div id="recordsList"></div>
+    </section>
+  </main>
+
+  <!-- ==================== PERSISTENT BOTTOM BAR ==================== -->
+  <div class="bottom-bar" id="bottomBar">
+    <div class="bottom-inner">
+      <div>
+        <div class="result-line">
+          <div class="result-main">
+            <span class="result-rate" id="bottomRate">-- mL/hr</span>
+            <span class="result-kg" id="bottomKgRate"></span>
+            <span class="result-tag hidden" id="bottomTag"></span>
+          </div>
+        </div>
+        <div class="result-sub" id="bottomSub">체중(kg)을 입력하세요</div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn" id="resetBtn">초기화</button>
+        <button type="button" class="btn soft" id="saveBtn">💾 저장</button>
+        <button type="button" class="btn primary" id="copyBtn">📋 EMR 복사</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ======== B-Lab 연결 설정 ========
+    const BLAB_CONFIG = {
+      homeUrl: 'B-Lab.html',
+      homeLabel: '← B-Lab',
+      storageKey: 'blab_dehyd_fluid_records_v1'
+    };
+
+    (() => {
+      let idSeq = 1;
+      const uid = () => 'row_' + (idSeq++) + '_' + Math.random().toString(36).slice(2, 6);
+
+      function makeDefaultState() {
+        return {
+          mode: 'std',
+          chartNo: '',
+          patientName: '',
+          bw: '',
+          prevBw: '',
+          maintMode: 'rer',
+          maintMult: 1,
+          customMaintRate: '2.0',
+          ioHours: '4',
+          baseOutMode: 'insensible',
+          baseManualRate: '',
+          dehydPct: '0',
+          dehydHours: '24',
+          stdHours: '4',
+          episodeCoef: 3,
+          stdLosses: [],
+          ioLosses: [
+            { id: uid(), label: '배뇨량 (UOP)', value: '', isUop: true }
+          ],
+          ioIvValue: '',
+          ioIvUnit: 'block',
+          ioRollover: false,
+          otherIns: []
+        };
+      }
+
+      let state = makeDefaultState();
+      let lastCalc = null;
+      let toastTimer = null;
+
+      const $ = (id) => document.getElementById(id);
+
+      // Apply external config & iframe check
+      const homeLinkEl = $('homeLink');
+      if (homeLinkEl) {
+        homeLinkEl.href = BLAB_CONFIG.homeUrl;
+        homeLinkEl.textContent = BLAB_CONFIG.homeLabel;
+        homeLinkEl.target = '_top';
+      }
+      try {
+        if (window.self !== window.top) {
+          document.body.classList.add('in-iframe');
+        }
+      } catch (e) {
+        document.body.classList.add('in-iframe');
+      }
+
+      function num(v) {
+        const n = parseFloat(v);
+        return Number.isFinite(n) && n >= 0 ? n : 0;
+      }
+
+      function hasVal(v) {
+        return v !== '' && v !== null && v !== undefined && Number.isFinite(parseFloat(v));
+      }
+
+      function chipVal(v) {
+        return v === '' || v === null || v === undefined ? '__none__' : Number(v);
+      }
+
+      function fmt(n, d = 1) {
+        return Number(n).toFixed(d);
+      }
+
+      function signed(n, d = 1) {
+        const fixed = Number(n).toFixed(d);
+        if (Math.abs(n) < Math.pow(10, -d) / 2) return (0).toFixed(d);
+        return (n > 0 ? '+' : '') + fixed;
+      }
+
+      function escapeHtml(s) {
+        return String(s ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2100);
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+        }
+        return Promise.resolve(fallbackCopy(text));
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand('copy');
+        } finally {
+          document.body.removeChild(ta);
+        }
+      }
+
+      function getActiveLossList() {
+        return state.mode === 'io' ? state.ioLosses : state.stdLosses;
+      }
+
+      function getActiveBlockHours() {
+        const h = parseFloat(state.mode === 'io' ? state.ioHours : state.stdHours);
+        return Number.isFinite(h) && h > 0 ? h : 4;
+      }
+
+      function syncActiveChip(containerSel, attr, targetVal) {
+        document.querySelectorAll(`${containerSel} button`).forEach((btn) => {
+          const v = btn.getAttribute(attr);
+          btn.classList.toggle('active', String(v) === String(targetVal));
+        });
+      }
+
+      function syncUIControls() {
+        $('chartNo').value = state.chartNo;
+        $('patientName').value = state.patientName;
+        $('bw').value = state.bw;
+        $('prevBw').value = state.prevBw;
+        $('customMaintRate').value = state.customMaintRate;
+        $('ioHoursInput').value = state.ioHours;
+        $('baseManualRate').value = state.baseManualRate;
+        $('dehydPct').value = state.dehydPct;
+        $('dehydHours').value = state.dehydHours;
+        $('stdHoursInput').value = state.stdHours;
+        $('ioIvValue').value = state.ioIvValue;
+        $('ioRollover').checked = !!state.ioRollover;
+
+        const isIo = state.mode === 'io';
+        $('modeStdBtn').classList.toggle('active', !isIo);
+        $('modeIoBtn').classList.toggle('active', isIo);
+        document.querySelectorAll('.std-only').forEach((el) => el.classList.toggle('hidden', isIo));
+        document.querySelectorAll('.io-only').forEach((el) => el.classList.toggle('hidden', !isIo));
+
+        document.querySelectorAll('[data-maint-mode]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.maintMode === state.maintMode);
+        });
+        $('maintRerPanel').classList.toggle('hidden', state.maintMode !== 'rer');
+        $('maintCustomPanel').classList.toggle('hidden', state.maintMode !== 'custom');
+        syncActiveChip('#maintMultRow', 'data-mult', state.maintMult);
+        syncActiveChip('#customRateChips', 'data-crate', chipVal(state.customMaintRate));
+
+        document.querySelectorAll('[data-base-mode]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.baseMode === state.baseOutMode);
+        });
+        $('baseManualPanel').classList.toggle('hidden', state.baseOutMode !== 'manual');
+
+        syncActiveChip('#ioHourChips', 'data-iohr', chipVal(state.ioHours));
+        syncActiveChip('#stdHourChips', 'data-stdhr', chipVal(state.stdHours));
+        syncActiveChip('#dehydPctChips', 'data-dpct', chipVal(state.dehydPct));
+        syncActiveChip('#dehydHourChips', 'data-dhr', chipVal(state.dehydHours));
+        syncActiveChip('#episodeCoefGroup', 'data-coef', state.episodeCoef);
+        syncActiveChip('#ioIvUnitToggle', 'data-ivunit', state.ioIvUnit);
+
+        if (isIo) {
+          $('lossCardTitle').textContent = '감지 손실 (Sensible Outs)';
+          $('lossCardHint').textContent = '※ 배뇨량(UOP) 옆에 mL/kg/hr를 실시간 표시합니다. (0.5 미만 핍뇨 · 1~2 정상 · 2 초과 다뇨)';
+          $('insCardTitle').textContent = `수분 유입 (Ins · 지난 ${state.ioHours || 4}시간)`;
+          $('otherInsTag').textContent = 'IN 포함 · 다음 속도에서 차감';
+        } else {
+          $('lossCardTitle').textContent = '지속 손실 (Ongoing Losses)';
+          $('lossCardHint').textContent = '※ 일반 모드에서는 유지 수액에 정상 불감 손실이 포함되므로, 구토·설사 등 병적 추가 손실만 입력하세요.';
+          $('insCardTitle').textContent = '기타 수분 유입 차감 (Other Ins)';
+          $('otherInsTag').textContent = '총 속도에서 차감';
+        }
+
+        renderLossEntries();
+        renderOtherInsEntries();
+        recalculate();
+      }
+
+      function renderLossEntries() {
+        const list = getActiveLossList();
+        const container = $('lossEntryList');
+
+        if (!list.length) {
+          container.innerHTML = `<div style="font-size:12px;color:var(--text-muted);padding:6px 2px;">등록된 손실 항목이 없습니다.</div>`;
+          return;
+        }
+
+        container.innerHTML = list.map((item) => {
+          const delHtml = item.isUop
+            ? `<button type="button" class="del-btn" title="비우기" data-loss-clear="${item.id}" style="font-size:13px;">↺</button>`
+            : `<button type="button" class="del-btn" title="삭제" data-loss-del="${item.id}">×</button>`;
+          return `
+            <div class="entry-row" data-loss-row="${item.id}">
+              <div class="entry-main">
+                <input type="text" value="${escapeHtml(item.label)}" placeholder="항목명 (예: 배액)" data-loss-label="${item.id}" />
+                <div class="input-unit">
+                  <input type="number" inputmode="decimal" step="0.1" min="0" value="${escapeHtml(item.value)}" placeholder="0" data-loss-val="${item.id}" />
+                  <span class="unit">mL</span>
+                </div>
+                ${delHtml}
+              </div>
+              <div class="entry-meta">
+                <span class="entry-hint" id="hint-loss-${item.id}"></span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderOtherInsEntries() {
+        const container = $('otherInsList');
+        if (!state.otherIns.length) {
+          container.innerHTML = `<div style="font-size:12px;color:var(--text-muted);padding:6px 2px;">등록된 기타 유입 항목이 없습니다.</div>`;
+          return;
+        }
+
+        const hr = getActiveBlockHours();
+        container.innerHTML = state.otherIns.map((item) => {
+          const isRate = item.unit === 'rate';
+          return `
+            <div class="entry-row" data-ins-row="${item.id}">
+              <div class="entry-main">
+                <input type="text" value="${escapeHtml(item.label)}" placeholder="항목명 (예: 음수)" data-ins-label="${item.id}" />
+                <div class="input-unit ${isRate ? 'wide-unit' : ''}">
+                  <input type="number" inputmode="decimal" step="0.1" min="0" value="${escapeHtml(item.value)}" placeholder="0" data-ins-val="${item.id}" />
+                  <span class="unit">${isRate ? 'mL/hr' : 'mL'}</span>
+                </div>
+                <button type="button" class="del-btn" title="삭제" data-ins-del="${item.id}">×</button>
+              </div>
+              <div class="entry-meta">
+                <div class="entry-controls">
+                  <button type="button" class="mini-toggle ${!isRate ? 'active' : ''}" data-ins-unit="${item.id}" data-val="block">mL (${hr}h)</button>
+                  <button type="button" class="mini-toggle ${isRate ? 'active' : ''}" data-ins-unit="${item.id}" data-val="rate">mL/hr</button>
+                  <button type="button" class="mini-toggle ${item.is80 ? 'active-80' : ''}" data-ins-80="${item.id}">80% 환산</button>
+                </div>
+                <span class="entry-hint" id="hint-ins-${item.id}"></span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function recalculate() {
+        const bw = num(state.bw);
+        const hasBw = hasVal(state.bw) && bw > 0;
+        const prevBw = num(state.prevBw);
+        const hasPrevBw = hasVal(state.prevBw) && prevBw > 0 && hasBw;
+        const isIo = state.mode === 'io';
+        const blockHours = getActiveBlockHours();
+        const canCalc = hasBw || (isIo && state.baseOutMode === 'manual' && hasVal(state.baseManualRate));
+
+        document.querySelectorAll('.io-hr-lbl').forEach((el) => {
+          el.textContent = `지난 ${blockHours}시간`;
+        });
+        if (isIo) {
+          $('insCardTitle').textContent = `수분 유입 (Ins · 지난 ${blockHours}시간)`;
+        }
+
+        if (hasBw) {
+          const est = bw * state.episodeCoef;
+          $('vomitEstMl').textContent = `${fmt(est, 1)} mL`;
+          $('diarrheaEstMl').textContent = `${fmt(est, 1)} mL`;
+        } else {
+          $('vomitEstMl').textContent = '-';
+          $('diarrheaEstMl').textContent = '-';
+        }
+
+        let deltaBwKg = 0;
+        if (hasPrevBw) {
+          deltaBwKg = bw - prevBw;
+          $('deltaBwRow').classList.remove('hidden');
+          const b = $('deltaBwBadge');
+          b.textContent = `${signed(deltaBwKg, 2)} kg (${signed(deltaBwKg * 1000, 0)} mL)`;
+          b.className = 'delta-badge ' + (deltaBwKg < -0.005 ? 'loss' : deltaBwKg > 0.005 ? 'gain' : 'flat');
+        } else {
+          $('deltaBwRow').classList.add('hidden');
+        }
+
+        // Standard Maintenance
+        let maintRate = 0;
+        let maintLabel = '';
+        if (hasBw) {
+          if (state.maintMode === 'rer') {
+            maintRate = ((30 * bw + 70) / 24) * num(state.maintMult);
+            maintLabel = `RER×${state.maintMult}`;
+          } else {
+            const cr = num(state.customMaintRate);
+            maintRate = bw * cr;
+            maintLabel = `직접 ${fmt(cr, 1)}mL/kg/hr`;
+          }
+        }
+        $('stdMaintSubtotal').textContent = hasBw ? `${fmt(maintRate, 1)} mL/hr` : '-- mL/hr';
+        if (state.maintMode === 'rer' && hasBw) {
+          $('maintMultHint').textContent = `계산: ${fmt(maintRate, 1)} mL/hr (${fmt(maintRate / bw, 2)} mL/kg/hr) · 심장병 시 0.5x~0.75x 권장`;
+        }
+
+        // I/O Base Out
+        let baseOutRate = 0;
+        let baseOutBlock = 0;
+        let baseOutLabel = '';
+        if (state.baseOutMode === 'insensible') {
+          baseOutRate = hasBw ? (20 * bw) / 24 : 0;
+          baseOutLabel = '불감 20mL/kg/d';
+          $('ioBaseHint').textContent = hasBw
+            ? `정석 기준: 20 mL/kg/day = ${fmt(baseOutRate, 1)} mL/hr (${blockHours}h: ${fmt(baseOutRate * blockHours, 1)} mL)`
+            : '※ 정석 기준: 불감 손실 20 mL/kg/day ÷ 24 (정상 소변량은 UOP 실측으로 대체)';
+        } else if (state.baseOutMode === 'rer') {
+          baseOutRate = hasBw ? (30 * bw + 70) / 24 : 0;
+          baseOutLabel = 'RER 보정';
+          $('ioBaseHint').textContent = hasBw
+            ? `다뇨 보정 안전마진: (30×BW+70)÷24 = ${fmt(baseOutRate, 1)} mL/hr (${blockHours}h: ${fmt(baseOutRate * blockHours, 1)} mL)`
+            : '※ 다뇨 환자의 누락 손실·체중 감소를 메우기 위해 유지수액(RER)을 Base Out으로 사용합니다.';
+        } else {
+          baseOutRate = num(state.baseManualRate);
+          baseOutLabel = '직접 입력';
+          $('ioBaseHint').textContent = `직접 지정: ${fmt(baseOutRate, 1)} mL/hr (${blockHours}h: ${fmt(baseOutRate * blockHours, 1)} mL)`;
+        }
+        baseOutBlock = baseOutRate * blockHours;
+        $('ioBaseSubtotal').textContent = (hasBw || (state.baseOutMode === 'manual' && hasVal(state.baseManualRate)))
+          ? `${fmt(baseOutRate, 1)} mL/hr (${fmt(baseOutBlock, 1)} mL/${blockHours}h)`
+          : '-- mL/hr';
+
+        // Dehydration
+        const dehydPct = num(state.dehydPct);
+        const dehydHours = parseFloat(state.dehydHours) > 0 ? parseFloat(state.dehydHours) : 24;
+        const dehydTotalMl = hasBw ? bw * dehydPct * 10 : 0;
+        const dehydRate = dehydTotalMl / dehydHours;
+        $('dehydSubtotal').textContent = (hasBw && dehydPct > 0)
+          ? `${fmt(dehydRate, 1)} mL/hr (총 ${fmt(dehydTotalMl, 0)} mL)`
+          : '0.0 mL/hr';
+        $('dehydSubtotal').className = 'card-subtotal ' + (hasBw && dehydPct > 0 ? '' : 'neutral');
+
+        // Losses
+        const lossList = getActiveLossList();
+        let lossTotalBlock = 0;
+        const lossParts = [];
+        lossList.forEach((item) => {
+          const val = num(item.value);
+          lossTotalBlock += val;
+          const r = val / blockHours;
+          const hintEl = $(`hint-loss-${item.id}`);
+          if (hintEl) {
+            if (item.isUop && hasBw && val > 0) {
+              const uopKgHr = r / bw;
+              let status = '정상';
+              let cls = 'norm';
+              if (uopKgHr < 0.5) { status = '무뇨/핍뇨 의심'; cls = 'oligo'; }
+              else if (uopKgHr < 1.0) { status = '경계 저하'; cls = 'poly'; }
+              else if (uopKgHr > 2.0) { status = '다뇨'; cls = 'poly'; }
+              hintEl.className = `entry-hint ${cls}`;
+              hintEl.textContent = `${fmt(r, 1)} mL/hr · ${fmt(uopKgHr, 2)} mL/kg/hr (${status})`;
+            } else {
+              hintEl.className = 'entry-hint';
+              hintEl.textContent = val > 0 ? `${fmt(r, 1)} mL/hr (${blockHours}h 기준)` : '';
+            }
+          }
+          if (val > 0) {
+            lossParts.push(`${item.label.trim() || '손실'} ${fmt(val, 1).replace(/\.0$/, '')} mL`);
+          }
+        });
+        const lossRate = lossTotalBlock / blockHours;
+        $('lossSubtotal').textContent = `${fmt(lossRate, 1)} mL/hr (${fmt(lossTotalBlock, 1)} mL)`;
+        $('lossSubtotal').className = 'card-subtotal ' + (lossTotalBlock > 0 ? '' : 'neutral');
+
+        // I/O Administered IV (투여중인 IV 수액)
+        const ivRaw = num(state.ioIvValue);
+        const ivEntered = hasVal(state.ioIvValue) && ivRaw > 0;
+        const ivBlockMl = state.ioIvUnit === 'rate' ? ivRaw * blockHours : ivRaw;
+        const ivRate = state.ioIvUnit === 'rate' ? ivRaw : ivRaw / blockHours;
+        if (ivEntered) {
+          $('ioIvHint').textContent = state.ioIvUnit === 'rate'
+            ? `환산: ${blockHours}시간 동안 총 ${fmt(ivBlockMl, 1)} mL 투여 (${fmt(ivRate, 1)} mL/hr)`
+            : `환산: 시간당 평균 ${fmt(ivRate, 1)} mL/hr (${blockHours}h 총 ${fmt(ivBlockMl, 1)} mL)`;
+        } else {
+          $('ioIvHint').textContent = '입력 시 지난 블록 수분 균형(Net Balance)에 반영됩니다.';
+        }
+
+        // Other Ins
+        let otherInsBlock = 0;
+        let otherInsRate = 0;
+        const otherInsParts = [];
+        state.otherIns.forEach((item) => {
+          const raw = num(item.value);
+          const effective = item.is80 ? raw * 0.8 : raw;
+          let itemBlock = 0;
+          let itemRate = 0;
+          if (item.unit === 'rate') {
+            itemRate = effective;
+            itemBlock = effective * blockHours;
+          } else {
+            itemBlock = effective;
+            itemRate = effective / blockHours;
+          }
+          otherInsBlock += itemBlock;
+          otherInsRate += itemRate;
+
+          const hintEl = $(`hint-ins-${item.id}`);
+          if (hintEl) {
+            if (raw > 0) {
+              const conv = item.is80 ? `80%→ ${fmt(effective, 1)} ` : '';
+              hintEl.textContent = item.unit === 'rate'
+                ? `${conv}${fmt(itemRate, 1)} mL/hr (${blockHours}h: ${fmt(itemBlock, 1)} mL)`
+                : `${conv}${fmt(itemBlock, 1)} mL (${fmt(itemRate, 1)} mL/hr)`;
+            } else {
+              hintEl.textContent = '';
+            }
+          }
+          if (raw > 0) {
+            const lbl = (item.label.trim() || '유입') + (item.is80 ? '(80%)' : '');
+            otherInsParts.push(
+              item.unit === 'rate'
+                ? `${lbl} ${fmt(itemRate, 1)}mL/hr`
+                : `${lbl} ${fmt(itemBlock, 1).replace(/\.0$/, '')}mL`
+            );
+          }
+        });
+        $('insSubtotal').textContent = `-${fmt(otherInsRate, 1)} mL/hr` + (otherInsBlock > 0 ? ` (${fmt(otherInsBlock, 1)} mL)` : '');
+
+        // Totals
+        let rawTotalRate = 0;
+        let totalOutBlock = 0;
+        let totalOutRate = 0;
+        let totalInBlock = 0;
+        let totalInRate = 0;
+        let netBlock = 0;
+        let netRate = 0;
+        let rolloverRate = 0;
+
+        if (!isIo) {
+          rawTotalRate = maintRate + dehydRate + lossRate - otherInsRate;
+        } else {
+          totalOutBlock = baseOutBlock + lossTotalBlock;
+          totalOutRate = baseOutRate + lossRate;
+          totalInBlock = ivBlockMl + otherInsBlock;
+          totalInRate = ivRate + otherInsRate;
+          netBlock = totalInBlock - totalOutBlock;
+          netRate = netBlock / blockHours;
+          rolloverRate = state.ioRollover ? (-netRate) : 0;
+          rawTotalRate = totalOutRate + dehydRate - otherInsRate + rolloverRate;
+        }
+
+        const displayRate = Math.max(0, rawTotalRate);
+        const vtbiBlock = displayRate * blockHours;
+
+        // I/O Balance Card
+        if (isIo) {
+          $('balOutMl').textContent = `${fmt(totalOutBlock, 1)} mL`;
+          $('balOutRate').textContent = `${fmt(totalOutRate, 1)} mL/hr`;
+          $('balInMl').textContent = `${fmt(totalInBlock, 1)} mL` + (!ivEntered ? ' (IV 미입력)' : '');
+          $('balInRate').textContent = `${fmt(totalInRate, 1)} mL/hr`;
+
+          const netHero = $('netHeroBox');
+          netHero.classList.remove('neg', 'pos', 'zero');
+          if (netBlock < -1) netHero.classList.add('neg');
+          else if (netBlock > 1) netHero.classList.add('pos');
+          else netHero.classList.add('zero');
+
+          $('netMlText').textContent = `${signed(netBlock, 1)} mL`;
+          $('netRateText').innerHTML = `${signed(netRate, 1)} mL/hr<br/>${hasBw ? signed(netRate / bw, 2) : '--'} mL/kg/hr`;
+
+          const bwCallout = $('bwCompareCallout');
+          if (hasPrevBw) {
+            $('bwCompareBox').classList.remove('hidden');
+            const expKg = netBlock / 1000;
+            const gapMl = (deltaBwKg * 1000) - netBlock;
+            $('expDeltaBw').textContent = `${signed(expKg, 2)} kg (${signed(netBlock, 0)} mL)`;
+            $('actDeltaBw').textContent = `${signed(deltaBwKg, 2)} kg (${signed(deltaBwKg * 1000, 0)} mL)`;
+            $('bwGapText').textContent = `${signed(gapMl, 0)} mL`;
+
+            const thresh = Math.max(50, bw * 10);
+            if (gapMl <= -thresh) {
+              bwCallout.className = 'callout warn';
+              bwCallout.textContent = state.baseOutMode === 'insensible'
+                ? `⚠️ 계산 대비 실제 체중이 약 ${fmt(Math.abs(gapMl), 0)}mL 적습니다. 누락 손실(다뇨·헐떡임 등) 보정을 위해 Base Out → 'RER 보정' 전환을 검토하세요.`
+                : `⚠️ RER 보정 상태에서도 실제 체중이 약 ${fmt(Math.abs(gapMl), 0)}mL 적습니다. 배뇨량 누락이나 설사/호흡 손실이 더 없는지 재평가하세요.`;
+            } else if (gapMl >= thresh) {
+              bwCallout.className = 'callout info';
+              bwCallout.textContent = `ℹ️ 계산 대비 실제 체중이 약 ${fmt(gapMl, 0)}mL 더 늘었습니다. 체액 저류·부종·삼출 또는 식이량/계측 오차를 함께 확인하세요.`;
+            } else {
+              bwCallout.className = 'callout success';
+              bwCallout.textContent = `✓ 계산상 수화 변화와 실제 체중 변화가 비교적 잘 일치합니다.`;
+            }
+          } else {
+            $('bwCompareBox').classList.add('hidden');
+            bwCallout.className = 'callout hidden';
+          }
+
+          const rWarn = $('rolloverWarn');
+          if (state.ioRollover && !ivEntered) {
+            rWarn.classList.remove('hidden');
+            rWarn.textContent = '⚠️ 투여중인 IV 수액이 비어 있어 이월 부족분이 크게 잡힐 수 있습니다. 정산용 IV 수액량을 확인하세요.';
+          } else {
+            rWarn.classList.add('hidden');
+          }
+        }
+
+        // Breakdown List
+        const bItems = [];
+        if (!isIo) {
+          bItems.push([`유지 수액 (${maintLabel || 'RER'})`, `${fmt(maintRate, 1)} mL/hr`]);
+          bItems.push([`탈수 교정 (${dehydPct}% / ${dehydHours}h)`, `${fmt(dehydRate, 1)} mL/hr`]);
+          bItems.push([`지속 손실 (${blockHours}h)`, `+${fmt(lossRate, 1)} mL/hr`]);
+          bItems.push([`기타 유입 차감`, `-${fmt(otherInsRate, 1)} mL/hr`]);
+          bItems.push([`최종 수액 속도`, `${fmt(displayRate, 1)} mL/hr (${hasBw ? fmt(displayRate / bw, 1) : '--'} mL/kg/hr)`]);
+        } else {
+          bItems.push([`Base Out (${baseOutLabel})`, `${fmt(baseOutRate, 1)} mL/hr`]);
+          bItems.push([`감지 손실 (${blockHours}h)`, `+${fmt(lossRate, 1)} mL/hr`]);
+          bItems.push([`탈수 교정 (${dehydPct}% / ${dehydHours}h)`, `+${fmt(dehydRate, 1)} mL/hr`]);
+          bItems.push([`기타 유입 차감`, `-${fmt(otherInsRate, 1)} mL/hr`]);
+          if (state.ioRollover) {
+            bItems.push([`지난 Net 이월 반영 (${blockHours}h)`, `${signed(rolloverRate, 1)} mL/hr`]);
+          }
+          bItems.push([`다음 ${blockHours}h 처방 속도`, `${fmt(displayRate, 1)} mL/hr (VTBI ${fmt(vtbiBlock, 1)} mL)`]);
+        }
+        $('breakdownList').innerHTML = bItems
+          .map(([k, v]) => `<div class="breakdown-item"><span>${escapeHtml(k)}</span><span>${escapeHtml(v)}</span></div>`)
+          .join('');
+
+        // EMR Text
+        const emrText = buildEmrText({
+          canCalc, hasBw, bw, hasPrevBw, deltaBwKg, isIo, blockHours,
+          maintLabel, maintRate, baseOutLabel, baseOutRate, baseOutBlock,
+          dehydPct, dehydHours, dehydTotalMl, dehydRate,
+          lossParts, lossTotalBlock, lossRate,
+          ivEntered, ivBlockMl, ivRate,
+          otherInsParts, otherInsBlock, otherInsRate,
+          totalOutBlock, totalOutRate, totalInBlock, totalInRate, netBlock, netRate,
+          rolloverRate, rawTotalRate, displayRate, vtbiBlock
+        });
+        $('emrPreview').textContent = emrText;
+
+        // Bottom Bar
+        const bTag = $('bottomTag');
+        if (!canCalc) {
+          $('bottomRate').textContent = '-- mL/hr';
+          $('bottomKgRate').textContent = '';
+          $('bottomSub').textContent = '현재 체중(kg)을 입력하면 자동 계산됩니다';
+          bTag.classList.add('hidden');
+        } else {
+          $('bottomRate').textContent = `${fmt(displayRate, 1)} mL/hr`;
+          $('bottomKgRate').textContent = hasBw ? `(${fmt(displayRate / bw, 1)} mL/kg/hr)` : '';
+
+          if (rawTotalRate <= 0) {
+            bTag.textContent = `중단 고려 (${fmt(rawTotalRate, 1)})`;
+            bTag.className = 'result-tag stop';
+          } else if (isIo && state.ioRollover) {
+            bTag.textContent = `이월 ${signed(rolloverRate, 1)}`;
+            bTag.className = 'result-tag';
+          } else {
+            bTag.className = 'result-tag hidden';
+          }
+
+          $('bottomSub').textContent = isIo
+            ? `Next ${blockHours}h: ${fmt(vtbiBlock, 1)} mL · Net ${signed(netBlock, 1)} mL`
+            : `Next ${blockHours}h VTBI: ${fmt(vtbiBlock, 1)} mL`;
+        }
+
+        lastCalc = {
+          canCalc, hasBw, bw, displayRate, rawTotalRate, vtbiBlock, blockHours, netBlock, emrText
+        };
+      }
+
+      function buildEmrText(c) {
+        if (!c.canCalc) {
+          return '현재 체중(kg)을 입력하면 계산 결과와 EMR 기록이 생성됩니다.';
+        }
+
+        const headerInfo = [];
+        if (state.chartNo.trim()) headerInfo.push(`#${state.chartNo.trim()}`);
+        if (state.patientName.trim()) headerInfo.push(state.patientName.trim());
+        const ptLabel = headerInfo.length ? headerInfo.join(' / ') + ' | ' : '';
+        const bwLabel = c.hasBw
+          ? `BW ${fmt(c.bw, 2).replace(/\.00$/, '')}kg` + (c.hasPrevBw ? `, Δ${signed(c.deltaBwKg, 2)}kg` : '')
+          : 'BW 미입력';
+
+        if (!c.isIo) {
+          const lines = [
+            `[Dehyd Fluid - Standard] (${ptLabel}${bwLabel})`,
+            `- Maint (${c.maintLabel}): ${fmt(c.maintRate, 1)} mL/hr`,
+            `- Dehyd (${c.dehydPct > 0 ? `${c.dehydPct}%/${c.dehydHours}h` : '0%'}): ${c.dehydPct > 0 ? `${fmt(c.dehydRate, 1)} mL/hr (총 ${fmt(c.dehydTotalMl, 0)} mL)` : '-'}`,
+            `- Ongoing Loss (${c.blockHours}h): ${c.lossParts.length ? `${c.lossParts.join(' + ')} = ${fmt(c.lossRate, 1)} mL/hr` : '-'}`,
+            `- Other Ins (${c.blockHours}h): ${c.otherInsParts.length ? `${c.otherInsParts.join(' + ')} = -${fmt(c.otherInsRate, 1)} mL/hr` : '-'}`,
+            `=> Total Fluid Rate: ${fmt(c.displayRate, 1)} mL/hr (${c.hasBw ? fmt(c.displayRate / c.bw, 1) : '--'} mL/kg/hr | Next ${c.blockHours}h VTBI: ${fmt(c.vtbiBlock, 1)} mL)` + (c.rawTotalRate < 0 ? ` [중단 고려: 계산값 ${fmt(c.rawTotalRate, 1)}]` : '')
+          ];
+          return lines.join('\n');
+        }
+
+        const lines = [
+          `[Dehyd Fluid - I/O (${c.blockHours}h block)] (${ptLabel}${bwLabel})`,
+          `- OUT (${c.blockHours}h): ${fmt(c.totalOutBlock, 1)} mL (${fmt(c.totalOutRate, 1)} mL/hr)`,
+          `  · Base Out (${c.baseOutLabel}): ${fmt(c.baseOutBlock, 1)} mL (${fmt(c.baseOutRate, 1)} mL/hr)`,
+          `  · Sensible: ${c.lossParts.length ? `${c.lossParts.join(' + ')} = ${fmt(c.lossTotalBlock, 1)} mL (${fmt(c.lossRate, 1)} mL/hr)` : '0 mL'}`,
+          `- IN (${c.blockHours}h): ${fmt(c.totalInBlock, 1)} mL (${fmt(c.totalInRate, 1)} mL/hr)`,
+          `  · 투여중인 IV 수액: ${c.ivEntered ? `${fmt(c.ivBlockMl, 1)} mL (${fmt(c.ivRate, 1)} mL/hr)` : '미입력'}`,
+          `  · Other Ins: ${c.otherInsParts.length ? `${c.otherInsParts.join(' + ')} = ${fmt(c.otherInsBlock, 1)} mL (${fmt(c.otherInsRate, 1)} mL/hr)` : '0 mL'}`,
+          `- Net Balance (${c.blockHours}h): ${signed(c.netBlock, 1)} mL (${signed(c.netRate, 1)} mL/hr | ${c.hasBw ? signed(c.netRate / c.bw, 2) : '--'} mL/kg/hr)`,
+          `- Dehyd (${c.dehydPct > 0 ? `${c.dehydPct}%/${c.dehydHours}h` : '0%'}): ${c.dehydPct > 0 ? `${fmt(c.dehydRate, 1)} mL/hr (총 ${fmt(c.dehydTotalMl, 0)} mL)` : '-'}`,
+          `=> Next Plan (${c.blockHours}h, 이월 ${state.ioRollover ? `ON ${signed(c.rolloverRate, 1)}` : 'OFF'}): ${fmt(c.displayRate, 1)} mL/hr (${c.hasBw ? fmt(c.displayRate / c.bw, 1) : '--'} mL/kg/hr | VTBI ${fmt(c.vtbiBlock, 1)} mL)` + (c.rawTotalRate < 0 ? ` [중단 고려: 계산값 ${fmt(c.rawTotalRate, 1)}]` : '')
+        ];
+        return lines.join('\n');
+      }
+
+      // ==================== RECORDS (localStorage) ====================
+      function loadRecords() {
+        try {
+          const raw = localStorage.getItem(BLAB_CONFIG.storageKey);
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveRecords(arr) {
+        localStorage.setItem(BLAB_CONFIG.storageKey, JSON.stringify(arr));
+        $('recordCount').textContent = arr.length;
+      }
+
+      function renderRecords() {
+        const q = $('recordSearch').value.trim().toLowerCase();
+        const records = loadRecords();
+        $('recordCount').textContent = records.length;
+
+        const filtered = q
+          ? records.filter((r) => `${r.chartNo || ''} ${r.patientName || ''}`.toLowerCase().includes(q))
+          : records;
+
+        const wrap = $('recordsList');
+        if (!filtered.length) {
+          wrap.innerHTML = `<div class="empty-state">${q ? '검색 결과가 없습니다.' : '아직 저장된 수액 계산 기록이 없습니다.'}</div>`;
+          return;
+        }
+
+        wrap.innerHTML = filtered.map((r) => {
+          const nameParts = [];
+          if (r.chartNo) nameParts.push(`#${r.chartNo}`);
+          if (r.patientName) nameParts.push(r.patientName);
+          const title = nameParts.length ? nameParts.join(' · ') : '이름 없음';
+          const isIo = r.mode === 'io';
+          const summary = isIo
+            ? `${fmt(r.rate, 1)} mL/hr · VTBI ${fmt(r.vtbi, 1)} mL (${r.blockHours}h) · Net ${signed(r.netBlock, 1)} mL`
+            : `${fmt(r.rate, 1)} mL/hr · Next ${r.blockHours}h VTBI ${fmt(r.vtbi, 1)} mL`;
+
+          return `
+            <div class="record-card">
+              <div class="record-top">
+                <div class="record-name">${escapeHtml(title)} <span style="font-size:12.5px;font-weight:600;color:var(--text-muted);">(${r.bw ? r.bw + 'kg' : 'BW-'})</span></div>
+                <span class="record-mode ${isIo ? 'io' : ''}">${isIo ? `I/O ${r.blockHours}h` : 'Standard'}</span>
+              </div>
+              <div class="record-meta">${escapeHtml(r.savedAt)}</div>
+              <div class="record-summary">${escapeHtml(summary)}</div>
+              <div class="record-actions">
+                <button type="button" class="btn soft" data-rec-load="${escapeHtml(r.id)}">불러오기</button>
+                <button type="button" class="btn primary" data-rec-copy="${escapeHtml(r.id)}">EMR 복사</button>
+                <button type="button" class="btn danger-outline" data-rec-del="${escapeHtml(r.id)}">삭제</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // ==================== EVENTS ====================
+      function switchTab(tab) {
+        const isCalc = tab === 'calc';
+        $('tabCalcBtn').classList.toggle('active', isCalc);
+        $('tabRecordsBtn').classList.toggle('active', !isCalc);
+        $('calcView').classList.toggle('hidden', !isCalc);
+        $('recordsView').classList.toggle('hidden', isCalc);
+        $('bottomBar').classList.toggle('hidden', !isCalc);
+        if (!isCalc) renderRecords();
+      }
+
+      $('tabCalcBtn').addEventListener('click', () => switchTab('calc'));
+      $('tabRecordsBtn').addEventListener('click', () => switchTab('records'));
+
+      $('modeStdBtn').addEventListener('click', () => { state.mode = 'std'; syncUIControls(); });
+      $('modeIoBtn').addEventListener('click', () => { state.mode = 'io'; syncUIControls(); });
+
+      ['chartNo', 'patientName', 'bw', 'prevBw', 'customMaintRate', 'baseManualRate', 'dehydPct', 'dehydHours', 'ioIvValue'].forEach((id) => {
+        $(id).addEventListener('input', (e) => {
+          state[id] = e.target.value;
+          if (id === 'dehydPct') syncActiveChip('#dehydPctChips', 'data-dpct', chipVal(e.target.value));
+          if (id === 'dehydHours') syncActiveChip('#dehydHourChips', 'data-dhr', chipVal(e.target.value));
+          if (id === 'customMaintRate') syncActiveChip('#customRateChips', 'data-crate', chipVal(e.target.value));
+          recalculate();
+        });
+      });
+
+      $('ioHoursInput').addEventListener('input', (e) => {
+        state.ioHours = e.target.value;
+        syncActiveChip('#ioHourChips', 'data-iohr', chipVal(e.target.value));
+        renderOtherInsEntries();
+        recalculate();
+      });
+
+      $('stdHoursInput').addEventListener('input', (e) => {
+        state.stdHours = e.target.value;
+        syncActiveChip('#stdHourChips', 'data-stdhr', chipVal(e.target.value));
+        renderOtherInsEntries();
+        recalculate();
+      });
+
+      $('ioRollover').addEventListener('change', (e) => {
+        state.ioRollover = e.target.checked;
+        recalculate();
+      });
+
+      document.querySelectorAll('[data-maint-mode]').forEach((b) => {
+        b.addEventListener('click', () => { state.maintMode = b.dataset.maintMode; syncUIControls(); });
+      });
+
+      document.querySelectorAll('[data-mult]').forEach((b) => {
+        b.addEventListener('click', () => {
+          state.maintMult = parseFloat(b.dataset.mult);
+          syncActiveChip('#maintMultRow', 'data-mult', state.maintMult);
+          recalculate();
+        });
+      });
+
+      document.querySelectorAll('[data-crate]').forEach((b) => {
+        b.addEventListener('click', () => {
+          state.customMaintRate = b.dataset.crate;
+          $('customMaintRate').value = state.customMaintRate;
+          syncActiveChip('#customRateChips', 'data-crate', chipVal(state.customMaintRate));
+          recalculate();
+        });
+      });
+
+      document.querySelectorAll('[data-base-mode]').forEach((b) => {
+        b.addEventListener('click', () => { state.baseOutMode = b.dataset.baseMode; syncUIControls(); });
+      });
+
+      document.querySelectorAll('[data-iohr]').forEach((b) => {
+        b.addEventListener('click', () => {
+          state.ioHours = b.dataset.iohr;
+          $('ioHoursInput').value = state.ioHours;
+          syncActiveChip('#ioHourChips', 'data-iohr', chipVal(state.ioHours));
+          renderOtherInsEntries();
+          recalculate();
+        });
+      });
+
+      document.querySelectorAll('[data-stdhr]').forEach((b) => {
+        b.addEventListener('click', () => {
+          state.stdHours = b.dataset.stdhr;
+          $('stdHoursInput').value = state.stdHours;
+          syncActiveChip('#stdHourChips', 'data-stdhr', chipVal(state.stdHours));
+          renderOtherInsEntries();
+          recalculate();
+        });
+      });
+
+      document.querySelectorAll('[data-dpct]').forEach((b) => {
+        b.addEventListener('click', () => {
+          state.dehydPct = b.dataset.dpct;
+          $('dehydPct').value = state.dehydPct;
+          syncActiveChip('#dehydPctChips', 'data-dpct', chipVal(state.dehydPct));
+          recalculate();
+        });
+      });
+
+      document.querySelectorAll('[data-dhr]').forEach((b) => {
+        b.addEventListener('click', () => {
+          state.dehydHours = b.dataset.dhr;
+          $('dehydHours').value = state.dehydHours;
+          syncActiveChip('#dehydHourChips', 'data-dhr', chipVal(state.dehydHours));
+          recalculate();
+        });
+      });
+
+      document.querySelectorAll('[data-ivunit]').forEach((b) => {
+        b.addEventListener('click', () => {
+          state.ioIvUnit = b.dataset.ivunit;
+          syncActiveChip('#ioIvUnitToggle', 'data-ivunit', state.ioIvUnit);
+          recalculate();
+        });
+      });
+
+      document.querySelectorAll('[data-coef]').forEach((b) => {
+        b.addEventListener('click', () => {
+          state.episodeCoef = parseInt(b.dataset.coef, 10);
+          syncActiveChip('#episodeCoefGroup', 'data-coef', state.episodeCoef);
+          recalculate();
+        });
+      });
+
+      function addEpisode(kind) {
+        const bw = num(state.bw);
+        if (!hasVal(state.bw) || bw <= 0) {
+          showToast('먼저 현재 체중(kg)을 입력해 주세요');
+          $('bw').focus();
+          return;
+        }
+        const ml = Math.round(bw * state.episodeCoef * 10) / 10;
+        getActiveLossList().push({
+          id: uid(),
+          label: `${kind} (1회/${state.episodeCoef}mL/kg)`,
+          value: String(ml),
+          isUop: false
+        });
+        renderLossEntries();
+        recalculate();
+        showToast(`${kind} 추정치 ${ml} mL 추가됨`);
+      }
+
+      $('addVomitBtn').addEventListener('click', () => addEpisode('구토'));
+      $('addDiarrheaBtn').addEventListener('click', () => addEpisode('설사'));
+
+      $('addLossBtn').addEventListener('click', () => {
+        getActiveLossList().push({ id: uid(), label: '', value: '', isUop: false });
+        renderLossEntries();
+        recalculate();
+      });
+
+      $('lossEntryList').addEventListener('input', (e) => {
+        const list = getActiveLossList();
+        const lid = e.target.dataset.lossLabel;
+        const vid = e.target.dataset.lossVal;
+        if (lid) {
+          const item = list.find((x) => x.id === lid);
+          if (item) { item.label = e.target.value; recalculate(); }
+        } else if (vid) {
+          const item = list.find((x) => x.id === vid);
+          if (item) { item.value = e.target.value; recalculate(); }
+        }
+      });
+
+      $('lossEntryList').addEventListener('click', (e) => {
+        const delId = e.target.dataset.lossDel;
+        const clrId = e.target.dataset.lossClear;
+        const list = getActiveLossList();
+        if (delId) {
+          const idx = list.findIndex((x) => x.id === delId);
+          if (idx >= 0) list.splice(idx, 1);
+          renderLossEntries();
+          recalculate();
+        } else if (clrId) {
+          const item = list.find((x) => x.id === clrId);
+          if (item) item.value = '';
+          renderLossEntries();
+          recalculate();
+        }
+      });
+
+      const PRESETS = {
+        water: { label: '음수', unit: 'block', is80: false },
+        liquid: { label: '리퀴드', unit: 'block', is80: true },
+        cri: { label: 'CRI', unit: 'rate', is80: false },
+        flush: { label: '주사/플러싱', unit: 'block', is80: false }
+      };
+
+      document.querySelectorAll('[data-preset]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const p = PRESETS[b.dataset.preset];
+          state.otherIns.push({ id: uid(), label: p.label, value: '', unit: p.unit, is80: p.is80 });
+          renderOtherInsEntries();
+          recalculate();
+        });
+      });
+
+      $('addOtherInsBtn').addEventListener('click', () => {
+        state.otherIns.push({ id: uid(), label: '', value: '', unit: 'block', is80: false });
+        renderOtherInsEntries();
+        recalculate();
+      });
+
+      $('otherInsList').addEventListener('input', (e) => {
+        const lid = e.target.dataset.insLabel;
+        const vid = e.target.dataset.insVal;
+        if (lid) {
+          const item = state.otherIns.find((x) => x.id === lid);
+          if (item) { item.label = e.target.value; recalculate(); }
+        } else if (vid) {
+          const item = state.otherIns.find((x) => x.id === vid);
+          if (item) { item.value = e.target.value; recalculate(); }
+        }
+      });
+
+      $('otherInsList').addEventListener('click', (e) => {
+        const delId = e.target.dataset.insDel;
+        const unitId = e.target.dataset.insUnit;
+        const pctId = e.target.dataset.ins80;
+
+        if (delId) {
+          state.otherIns = state.otherIns.filter((x) => x.id !== delId);
+          renderOtherInsEntries();
+          recalculate();
+        } else if (unitId) {
+          const item = state.otherIns.find((x) => x.id === unitId);
+          if (item) {
+            item.unit = e.target.dataset.val;
+            renderOtherInsEntries();
+            recalculate();
+          }
+        } else if (pctId) {
+          const item = state.otherIns.find((x) => x.id === pctId);
+          if (item) {
+            item.is80 = !item.is80;
+            renderOtherInsEntries();
+            recalculate();
+          }
+        }
+      });
+
+      $('resetBtn').addEventListener('click', () => {
+        if (!confirm('현재 입력값을 모두 초기화할까요?')) return;
+        const prevMode = state.mode;
+        state = makeDefaultState();
+        state.mode = prevMode;
+        syncUIControls();
+        showToast('초기화되었습니다');
+      });
+
+      $('saveBtn').addEventListener('click', () => {
+        if (!lastCalc || !lastCalc.canCalc) {
+          showToast('먼저 현재 체중(kg)을 입력해 주세요');
+          $('bw').focus();
+          return;
+        }
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        const savedAt = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+        const rec = {
+          id: 'rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+          savedAt,
+          mode: state.mode,
+          chartNo: state.chartNo.trim(),
+          patientName: state.patientName.trim(),
+          bw: state.bw,
+          blockHours: lastCalc.blockHours,
+          rate: lastCalc.displayRate,
+          vtbi: lastCalc.vtbiBlock,
+          netBlock: lastCalc.netBlock,
+          emrText: lastCalc.emrText,
+          snapshot: JSON.parse(JSON.stringify(state))
+        };
+
+        const records = loadRecords();
+        records.unshift(rec);
+        saveRecords(records);
+        showToast('기록이 저장되었습니다');
+      });
+
+      $('copyBtn').addEventListener('click', () => {
+        if (!lastCalc || !lastCalc.canCalc) {
+          showToast('복사할 계산 결과가 없습니다');
+          return;
+        }
+        copyText(lastCalc.emrText).then(() => showToast('EMR 텍스트가 복사되었습니다'));
+      });
+
+      $('recordSearch').addEventListener('input', renderRecords);
+
+      $('clearRecordsBtn').addEventListener('click', () => {
+        const records = loadRecords();
+        if (!records.length) return;
+        if (!confirm('저장된 모든 기록을 삭제할까요?')) return;
+        saveRecords([]);
+        renderRecords();
+        showToast('모든 기록을 삭제했습니다');
+      });
+
+      $('recordsList').addEventListener('click', (e) => {
+        const loadId = e.target.dataset.recLoad;
+        const copyId = e.target.dataset.recCopy;
+        const delId = e.target.dataset.recDel;
+        const records = loadRecords();
+
+        if (loadId) {
+          const rec = records.find((r) => r.id === loadId);
+          if (rec && rec.snapshot) {
+            state = Object.assign(makeDefaultState(), JSON.parse(JSON.stringify(rec.snapshot)));
+            switchTab('calc');
+            syncUIControls();
+            showToast('기록을 불러왔습니다');
+          }
+        } else if (copyId) {
+          const rec = records.find((r) => r.id === copyId);
+          if (rec && rec.emrText) {
+            copyText(rec.emrText).then(() => showToast('저장된 EMR 텍스트를 복사했습니다'));
+          }
+        } else if (delId) {
+          if (!confirm('이 기록을 삭제할까요?')) return;
+          saveRecords(records.filter((r) => r.id !== delId));
+          renderRecords();
+          showToast('삭제되었습니다');
+        }
+      });
+
+      saveRecords(loadRecords());
+      syncUIControls();
+    })();
+  </script>
+</body>
+</html>
