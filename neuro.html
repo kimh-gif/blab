@@ -1,0 +1,1604 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>신경계 검사 FAST (IVDD) · B-Lab</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e5e8eb;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #64748b;
+      --primary: #1b64da;
+      --primary-dark: #1551b5;
+      --primary-soft: #eef4ff;
+      --primary-border: #c7dcff;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --success-border: #a7f3d0;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --warn-border: #fde68a;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      font-size: 14.5px;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    body {
+      padding-bottom: calc(134px + env(safe-area-inset-bottom));
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px 16px 10px;
+    }
+
+    body.in-iframe .title-row { display: none; }
+    body.in-iframe .topbar-inner { padding: 8px 14px; }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .home-link {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      white-space: nowrap;
+    }
+
+    .subtabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .subtab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .subtab-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Container & Cards */
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px 14px 24px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 11px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 21px;
+      height: 21px;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .quick-btn {
+      border: 1px solid var(--primary-border);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* Form Inputs */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="search"],
+    select {
+      width: 100%;
+      height: 38px;
+      padding: 0 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(27, 100, 218, 0.12);
+    }
+
+    /* Exam Block with Simplified Illustration Icon */
+    .exam-block {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 11px;
+      margin-bottom: 10px;
+    }
+
+    .exam-block:last-child { margin-bottom: 0; }
+
+    .exam-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 9px;
+    }
+
+    .exam-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 11px;
+      background: #ffffff;
+      border: 1.5px solid var(--primary-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 1px 3px rgba(27, 100, 218, 0.08);
+    }
+
+    .exam-icon.warn {
+      border-color: var(--warn-border);
+      background: var(--warn-soft);
+    }
+
+    .exam-icon.danger {
+      border-color: var(--danger-border);
+      background: var(--danger-soft);
+    }
+
+    .exam-icon svg {
+      width: 38px;
+      height: 38px;
+      display: block;
+    }
+
+    .exam-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .exam-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .nerve-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .exam-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Limb Grid */
+    .limb-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .limb-item {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+    }
+
+    .limb-lbl {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-sub);
+      white-space: nowrap;
+    }
+
+    .seg-mini {
+      display: inline-flex;
+      gap: 3px;
+    }
+
+    .seg-mini button {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 800;
+      min-width: 26px;
+      height: 26px;
+      padding: 0 5px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.12s;
+      white-space: nowrap;
+    }
+
+    .seg-mini button.on-na {
+      background: #e2e8f0;
+      border-color: #94a3b8;
+      color: #334155;
+    }
+
+    .seg-mini button.on-norm {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    .seg-mini button.on-warn {
+      background: var(--warn);
+      border-color: var(--warn);
+      color: #fff;
+    }
+
+    .seg-mini button.on-danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+
+    /* Chips */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .chip {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+
+    .chip.on-na {
+      background: #e2e8f0;
+      border-color: #94a3b8;
+      color: #334155;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .chip.active-success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    .chip.active-warn {
+      background: var(--warn);
+      border-color: var(--warn);
+      color: #fff;
+    }
+
+    .chip.active-danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+
+    /* Grade Row */
+    .grade-row {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .grade-pill {
+      height: 38px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-sub);
+      font-size: 12.5px;
+      font-weight: 800;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .grade-pill.on-na {
+      background: #e2e8f0;
+      border-color: #94a3b8;
+      color: #334155;
+    }
+
+    .grade-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .grade-pill.active-warn {
+      background: var(--warn);
+      border-color: var(--warn);
+      color: #fff;
+    }
+
+    .grade-pill.active-danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+
+    .grade-desc {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+    }
+
+    /* Auto Localization Strip */
+    .loc-strip {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .loc-strip.empty {
+      background: var(--surface-soft);
+      border-color: var(--border);
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .scale-note {
+      font-size: 11.5px;
+      color: var(--text-sub);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 9px;
+      margin-bottom: 10px;
+    }
+
+    .callout {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 11.5px;
+      line-height: 1.45;
+      font-weight: 700;
+    }
+
+    .callout.danger {
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      color: #991b1b;
+    }
+
+    .callout.warn {
+      background: var(--warn-soft);
+      border: 1px solid var(--warn-border);
+      color: #92400e;
+    }
+
+    /* EMR Preview */
+    .emr-pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px;
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0;
+    }
+
+    /* Bottom Bar */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 60;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(12px);
+      border-top: 2.5px solid var(--primary);
+      box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.08);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    }
+
+    .bottom-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .result-main {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .result-headline {
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--primary-dark);
+    }
+
+    .result-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid var(--primary-border);
+    }
+
+    .result-pill.danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+
+    .result-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 0.75fr 1fr 1.25fr;
+      gap: 7px;
+    }
+
+    .btn {
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn.soft { background: var(--primary-soft); border-color: var(--primary-border); color: var(--primary-dark); }
+    .btn.danger-outline { color: var(--danger); border-color: var(--danger-border); }
+
+    /* Records */
+    .records-toolbar { display: flex; gap: 8px; margin-bottom: 12px; }
+    .record-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+    }
+    .record-name { font-size: 15px; font-weight: 800; margin-bottom: 3px; }
+    .record-meta { font-size: 12px; color: var(--text-muted); margin-bottom: 7px; }
+    .record-summary {
+      font-size: 13px;
+      font-weight: 800;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      margin-bottom: 9px;
+    }
+    .record-actions { display: grid; grid-template-columns: 1fr 1fr 0.7fr; gap: 6px; }
+    .record-actions .btn { height: 35px; font-size: 12.5px; }
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: #0f172a;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 100;
+      white-space: nowrap;
+    }
+    body.in-iframe .toast { top: 62px; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .hidden { display: none !important; }
+
+    @media (min-width: 600px) {
+      .bottom-inner { flex-direction: row; align-items: center; justify-content: space-between; }
+      .btn-row { width: 310px; flex-shrink: 0; }
+      body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+    }
+
+    @media (max-width: 480px) {
+      .limb-grid { grid-template-columns: 1fr; }
+      .grade-row { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="title-row">
+        <div class="brand">
+          <span class="brand-title">🧠 신경계 검사 FAST</span>
+          <span class="brand-badge">IVDD</span>
+        </div>
+        <a class="home-link" id="homeLink" href="B-Lab.html">← B-Lab</a>
+      </div>
+      <div class="subtabs">
+        <button class="subtab-btn active" id="tabExamBtn" type="button">FAST 신경검사</button>
+        <button class="subtab-btn" id="tabRecordsBtn" type="button">📁 저장기록 (<span id="recordCount">0</span>)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== EXAM VIEW ==================== -->
+    <section id="examView">
+      <!-- Patient -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🐾 환자 정보</div>
+          <div class="chip-row">
+            <button type="button" class="chip active" data-species="개">🐶 개</button>
+            <button type="button" class="chip" data-species="고양이">🐱 고양이</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="chartNo">차트번호</label>
+            <input type="text" id="chartNo" placeholder="예: 12345" />
+          </div>
+          <div class="field">
+            <label for="patientName">환자이름</label>
+            <input type="text" id="patientName" placeholder="예: 보리" />
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 1: Postural Reactions -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="step-badge">1</span>자세반응 (Postural)</div>
+          <button type="button" class="quick-btn" id="fillPosturalNorm">✓ 전체 정상</button>
+        </div>
+
+        <!-- Knuckling-over -->
+        <div class="exam-block">
+          <div class="exam-head">
+            <div class="exam-icon" title="Knuckling-over">
+              <svg viewBox="0 0 40 40" fill="none" stroke="#1b64da" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="33" x2="35" y2="33" stroke="#94a3b8" stroke-width="2"/>
+                <path d="M17 7 L17 22 C17 27 13 31 18 32 C22 33 24 30 22 26"/>
+                <path d="M24 21 C29 21 31 25 28 30" stroke="#dc2626" stroke-width="2"/>
+                <polyline points="26,28 28,30 31,29" stroke="#dc2626" stroke-width="2"/>
+              </svg>
+            </div>
+            <div class="exam-meta">
+              <div class="exam-name">고유수용성 자세반응 (Knuckling-over)</div>
+              <div class="exam-sub">발등 반전 후 즉각 복원(정상) / 지연 / 소실</div>
+            </div>
+          </div>
+          <div class="limb-grid" id="knucklingGrid"></div>
+        </div>
+
+        <!-- Hopping -->
+        <div class="exam-block">
+          <div class="exam-head">
+            <div class="exam-icon" title="Hopping">
+              <svg viewBox="0 0 40 40" fill="none" stroke="#1b64da" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="33" x2="35" y2="33" stroke="#94a3b8" stroke-width="2"/>
+                <path d="M13 9 L13 27 L10 32"/>
+                <path d="M17 22 Q24 14 31 22" stroke="#059669" stroke-width="2" stroke-dasharray="3 2"/>
+                <polyline points="28,21 31,22 30,19" stroke="#059669" stroke-width="2"/>
+                <circle cx="31" cy="30" r="2.3" fill="#059669" stroke="none"/>
+              </svg>
+            </div>
+            <div class="exam-meta">
+              <div class="exam-name">깡충뛰기 반응 (Hopping)</div>
+              <div class="exam-sub">한 다리 지지 후 외측 이동 · 미세 비대칭 및 고양이 유용</div>
+            </div>
+          </div>
+          <div class="chip-row">
+            <button type="button" class="chip on-na" data-hop="NA">미평가</button>
+            <button type="button" class="chip" data-hop="N">정상</button>
+            <button type="button" class="chip" data-hop="A">이상 / 지연 (+)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2: Core Reflexes & Spinal Pain -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="step-badge">2</span>핵심 척수반사 &amp; 압통</div>
+          <button type="button" class="quick-btn" id="fillReflexNorm">✓ 반사 정상(1)</button>
+        </div>
+
+        <div class="scale-note">
+          <strong>척도:</strong> <strong>미평가</strong> · <strong>0</strong> 소실(LMN) · <strong>1</strong> 정상 · <strong>2</strong> 항진(UMN)
+        </div>
+
+        <!-- Patellar -->
+        <div class="exam-block">
+          <div class="exam-head">
+            <div class="exam-icon" title="슬개건 반사">
+              <svg viewBox="0 0 40 40" fill="none" stroke="#1b64da" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11 10 L20 20 L14 32"/>
+                <path d="M29 12 L22 19" stroke="#475569" stroke-width="2.2"/>
+                <path d="M26 9 L32 15" stroke="#dc2626" stroke-width="3"/>
+                <path d="M18 31 Q25 30 30 25" stroke="#059669" stroke-width="2"/>
+                <polyline points="27,25 30,25 30,28" stroke="#059669" stroke-width="2"/>
+              </svg>
+            </div>
+            <div class="exam-meta">
+              <div class="exam-name">슬개건 반사 (Patellar) <span class="nerve-tag">L3–L6</span></div>
+              <div class="exam-sub">0 = LMN 손상 · 2 = L3 두측 UMN 병변</div>
+            </div>
+          </div>
+          <div class="limb-grid" id="patellarGrid"></div>
+        </div>
+
+        <!-- Flexor -->
+        <div class="exam-block">
+          <div class="exam-head">
+            <div class="exam-icon" title="굴곡 반사">
+              <svg viewBox="0 0 40 40" fill="none" stroke="#1b64da" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 12 L19 22 L28 29"/>
+                <path d="M34 26 L29 29 L33 33" stroke="#dc2626" stroke-width="2"/>
+                <path d="M24 21 Q22 14 16 14" stroke="#059669" stroke-width="2"/>
+                <polyline points="18,12 16,14 18,16" stroke="#059669" stroke-width="2"/>
+              </svg>
+            </div>
+            <div class="exam-meta">
+              <div class="exam-name">굴곡 반사 (Flexor / Withdrawal) <span class="nerve-tag">C6–T2 / L5–S1</span></div>
+              <div class="exam-sub">발가락 사이 압박 → 사지 굴곡 (LMN 온전성)</div>
+            </div>
+          </div>
+          <div class="limb-grid" id="flexorGrid"></div>
+        </div>
+
+        <!-- Cutaneous Trunci -->
+        <div class="exam-block">
+          <div class="exam-head">
+            <div class="exam-icon" title="피근반사">
+              <svg viewBox="0 0 40 40" fill="none" stroke="#1b64da" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7 22 Q20 17 33 22" stroke="#475569" stroke-width="2.5"/>
+                <line x1="12" y1="20" x2="12" y2="25"/>
+                <line x1="17" y1="19" x2="17" y2="24"/>
+                <line x1="22" y1="19" x2="22" y2="24"/>
+                <line x1="27" y1="20" x2="27" y2="25"/>
+                <path d="M31 12 L11 12" stroke="#dc2626" stroke-width="2"/>
+                <polyline points="14,9 11,12 14,15" stroke="#dc2626" stroke-width="2"/>
+                <path d="M22 29 Q25 26 28 29" stroke="#059669" stroke-width="2"/>
+              </svg>
+            </div>
+            <div class="exam-meta">
+              <div class="exam-name">피근반사 (Cutaneous Trunci)</div>
+              <div class="exam-sub">L5–L6 → 두측 진행 · Cut-off보다 1~2 척추체 앞쪽 병변</div>
+            </div>
+          </div>
+          <div class="chip-row" style="margin-bottom:7px;">
+            <button type="button" class="chip on-na" data-ct="NA">미평가</button>
+            <button type="button" class="chip" data-ct="normal">정상</button>
+            <button type="button" class="chip" data-ct="cutoff">Cut-off 확인</button>
+            <button type="button" class="chip" data-ct="absent">소실</button>
+          </div>
+          <div id="ctCutoffWrap" class="hidden">
+            <select id="ctLevel">
+              <option value="">Cut-off 경계 위치 선택...</option>
+              <option value="T7">T7 부근 (→ T5–T6 의심)</option>
+              <option value="T9">T9 부근 (→ T7–T8 의심)</option>
+              <option value="T11">T11 부근 (→ T9–T10 의심)</option>
+              <option value="T13">T13 부근 (→ T11–T12 의심)</option>
+              <option value="L1">L1 부근 (→ T12–T13 의심)</option>
+              <option value="L2">L2 부근 (→ T13–L1 의심)</option>
+              <option value="L3">L3 부근 (→ L1–L2 의심)</option>
+              <option value="L4">L4 부근 (→ L2–L3 의심)</option>
+              <option value="L5">L5 부근 (→ L3–L4 의심)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Spinal Pain & Special Signs -->
+        <div class="exam-block">
+          <div class="exam-head">
+            <div class="exam-icon warn" title="척추 압통 및 특이 소견">
+              <svg viewBox="0 0 40 40" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="7" y="23" width="6" height="6" rx="1.5"/>
+                <rect x="17" y="23" width="6" height="6" rx="1.5" fill="#fde68a"/>
+                <rect x="27" y="23" width="6" height="6" rx="1.5"/>
+                <line x1="20" y1="7" x2="20" y2="18" stroke="#dc2626" stroke-width="2.4"/>
+                <polyline points="16,14 20,18 24,14" stroke="#dc2626" stroke-width="2.4"/>
+              </svg>
+            </div>
+            <div class="exam-meta">
+              <div class="exam-name">척추 압통 &amp; 특이 소견</div>
+              <div class="exam-sub">불안정(골절·탈구) 의심 시 목·허리 수동운동 금기</div>
+            </div>
+          </div>
+          <div class="chip-row" style="margin-bottom:8px;" id="spinalPainChips">
+            <button type="button" class="chip on-na" data-spain="NA">미평가</button>
+            <button type="button" class="chip" data-spain="없음">압통 없음</button>
+            <button type="button" class="chip" data-spain="경추(C)">경추 (C)</button>
+            <button type="button" class="chip" data-spain="흉요추(T-L)">흉요추 (T–L)</button>
+            <button type="button" class="chip" data-spain="요천추(L-S)">요천추 (L–S)</button>
+          </div>
+          <div class="chip-row">
+            <button type="button" class="chip" id="analLowBtn">항문반사 저하(S1–S3)</button>
+            <button type="button" class="chip" id="crossedBtn">교차신전반사(+)</button>
+            <button type="button" class="chip" id="schiffBtn">Schiff-Sherrington(+)</button>
+          </div>
+        </div>
+
+        <!-- Auto Localization 1-Line Strip -->
+        <div class="loc-strip empty" id="locStrip">
+          <span>📍 자동 국소화: 검사 항목 선택 시 의심 척수 분절이 표시됩니다</span>
+        </div>
+      </div>
+
+      <!-- STEP 3: IVDD Grade, DPP, Bladder -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="step-badge">3</span>IVDD 등급 &amp; 심부통각 · 방광</div>
+        </div>
+
+        <div class="grade-row" id="gradeRow">
+          <button type="button" class="grade-pill on-na" data-grade="NA">미평가</button>
+          <button type="button" class="grade-pill" data-grade="1">G1</button>
+          <button type="button" class="grade-pill" data-grade="2">G2</button>
+          <button type="button" class="grade-pill" data-grade="3">G3</button>
+          <button type="button" class="grade-pill" data-grade="4">G4</button>
+          <button type="button" class="grade-pill" data-grade="5">G5</button>
+        </div>
+        <div class="grade-desc" id="gradeDesc">Modified Frankel Scale 등급을 선택하세요.</div>
+
+        <!-- DPP -->
+        <div class="exam-block">
+          <div class="exam-head">
+            <div class="exam-icon danger" title="심부통각 (DPP)">
+              <svg viewBox="0 0 40 40" fill="none" stroke="#dc2626" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="28" cy="11" r="5" fill="#fecaca"/>
+                <path d="M10 31 L16 25 L23 16" stroke="#dc2626" stroke-dasharray="2.5 2"/>
+                <polyline points="20,16 23,16 23,19"/>
+                <path d="M7 29 L12 31 L9 35" stroke="#475569" stroke-width="2.2"/>
+                <path d="M33 6 L35 4 M35 11 L37 11" stroke="#dc2626" stroke-width="1.8"/>
+              </svg>
+            </div>
+            <div class="exam-meta">
+              <div class="exam-name">심부통각 (DPP · Deep Pain)</div>
+              <div class="exam-sub">지혈겸자 발가락·발톱 기저부 압박 (G4 vs G5 감별)</div>
+            </div>
+          </div>
+          <div class="chip-row">
+            <button type="button" class="chip on-na" data-dpp="NA">미평가</button>
+            <button type="button" class="chip" data-dpp="pos">양성 (+ · 의식 반응)</button>
+            <button type="button" class="chip" data-dpp="neg">소실 (− · 초응급)</button>
+          </div>
+          <div class="callout danger">
+            ⚠️ 단순 굴곡반사 ≠ 심부통각! 고개 돌림·낑낑거림·쳐다봄·동공 산대 등 <strong>대뇌 의식 반응</strong> 필수
+          </div>
+          <div class="callout warn hidden" id="dppMismatchWarn"></div>
+        </div>
+
+        <!-- Bladder -->
+        <div class="exam-block">
+          <div class="exam-head">
+            <div class="exam-icon" title="방광 긴장도">
+              <svg viewBox="0 0 40 40" fill="none" stroke="#1b64da" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 8 C12 8 9 15 11 22 C12.5 27 17 29 18 32 L22 32 C23 29 27.5 27 29 22 C31 15 28 8 20 8 Z" fill="#eef4ff"/>
+                <path d="M16 17 Q20 20 24 17" stroke="#1b64da" stroke-width="1.8"/>
+              </svg>
+            </div>
+            <div class="exam-meta">
+              <div class="exam-name">방광 긴장도 (G3 이상 필수)</div>
+              <div class="exam-sub">UMN: 크고 단단(배뇨 어려움) / LMN: 늘어짐(요실금)</div>
+            </div>
+          </div>
+          <div class="chip-row">
+            <button type="button" class="chip on-na" data-bladder="NA">미평가</button>
+            <button type="button" class="chip" data-bladder="normal">정상</button>
+            <button type="button" class="chip" data-bladder="umn">UMN 방광</button>
+            <button type="button" class="chip" data-bladder="lmn">LMN 방광</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- EMR Preview -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📋 EMR 차트 미리보기</div>
+        </div>
+        <pre class="emr-pre" id="emrPreview">검사 항목을 체크하면 EMR 기록이 자동 생성됩니다.</pre>
+      </div>
+    </section>
+
+    <!-- ==================== SAVED RECORDS VIEW ==================== -->
+    <section id="recordsView" class="hidden">
+      <div class="records-toolbar">
+        <input type="search" id="recordSearch" placeholder="차트번호 또는 환자이름 검색..." />
+        <button type="button" class="btn danger-outline" id="clearRecordsBtn" style="padding:0 12px;flex-shrink:0;">전체 삭제</button>
+      </div>
+      <div id="recordsList"></div>
+    </section>
+  </main>
+
+  <!-- ==================== PERSISTENT BOTTOM BAR ==================== -->
+  <div class="bottom-bar" id="bottomBar">
+    <div class="bottom-inner">
+      <div>
+        <div class="result-main">
+          <span class="result-headline" id="bottomHeadline">신경계 FAST 대기</span>
+          <span class="result-pill hidden" id="bottomLocPill"></span>
+          <span class="result-pill hidden" id="bottomDppPill"></span>
+        </div>
+        <div class="result-sub" id="bottomSub">항목 선택 시 의심 분절과 EMR 텍스트가 정리됩니다</div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn" id="resetBtn">초기화</button>
+        <button type="button" class="btn soft" id="saveBtn">💾 저장</button>
+        <button type="button" class="btn primary" id="copyBtn">📋 EMR 복사</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const BLAB_CONFIG = {
+      homeUrl: 'B-Lab.html',
+      homeLabel: '← B-Lab',
+      storageKey: 'blab_neuro_fast_records_v1'
+    };
+
+    (() => {
+      const LIMBS4 = ['LF', 'RF', 'LH', 'RH'];
+      const LIMB_NAME = { LF: '좌전(LF)', RF: '우전(RF)', LH: '좌후(LH)', RH: '우후(RH)', L: '좌(L)', R: '우(R)' };
+      const POSTURAL_LABEL = { NA: '미평가', N: '정상', D: '지연', A: '소실' };
+      const REFLEX_LABEL = { NA: '미평가', '0': '0(소실)', '1': '1(정상)', '2': '2(항진)' };
+      const GRADE_DESC = {
+        NA: 'Modified Frankel Scale 등급을 선택하세요.',
+        '1': 'G1: 척추 통증만 존재 (신경 결손 없음 · 보행/자세반응 정상)',
+        '2': 'G2: 보행 가능한 부전마비 (비틀거림 · 발톱 끌림 · 자세반응 지연)',
+        '3': 'G3: 보행 불가능한 부전마비 (자력 기립 불가 · 지지 시 자발 운동 유지)',
+        '4': 'G4: 완전마비 (자발 운동 소실) + 심부통각 양성(+) · 응급 수술 시 예후 양호',
+        '5': 'G5: 완전마비 + 심부통각 소실(−) · 초응급 수술(24–48h 이내) / 척수연화증 주의'
+      };
+      const LOC_INFO = {
+        C1C5: 'C1–C5 의심 (전지 UMN · 후지 UMN)',
+        C6T2: 'C6–T2 의심 (전지 LMN · 후지 UMN)',
+        T3L3: 'T3–L3 의심 (전지 정상 · 후지 UMN)',
+        L4S3: 'L4–S3 의심 (전지 정상 · 후지 LMN)'
+      };
+      const LOC_SHORT = { C1C5: 'C1–C5', C6T2: 'C6–T2', T3L3: 'T3–L3', L4S3: 'L4–S3' };
+
+      function makeDefaultState() {
+        return {
+          species: '개',
+          chartNo: '',
+          patientName: '',
+          knuckling: { LF: 'NA', RF: 'NA', LH: 'NA', RH: 'NA' },
+          hopping: 'NA',
+          patellar: { L: 'NA', R: 'NA' },
+          flexor: { LF: 'NA', RF: 'NA', LH: 'NA', RH: 'NA' },
+          ctStatus: 'NA',
+          ctLevel: '',
+          spinalPain: ['NA'],
+          analLow: false,
+          crossedExtensor: false,
+          schiff: false,
+          grade: 'NA',
+          dpp: 'NA',
+          bladder: 'NA'
+        };
+      }
+
+      let state = makeDefaultState();
+      let lastSummary = null;
+      let toastTimer = null;
+
+      const $ = (id) => document.getElementById(id);
+
+      const homeLinkEl = $('homeLink');
+      if (homeLinkEl) {
+        homeLinkEl.href = BLAB_CONFIG.homeUrl;
+        homeLinkEl.textContent = BLAB_CONFIG.homeLabel;
+        homeLinkEl.target = '_top';
+      }
+      try {
+        if (window.self !== window.top) document.body.classList.add('in-iframe');
+      } catch (e) {
+        document.body.classList.add('in-iframe');
+      }
+
+      function escapeHtml(s) {
+        return String(s ?? '')
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2100);
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+        }
+        return Promise.resolve(fallbackCopy(text));
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try { document.execCommand('copy'); } finally { document.body.removeChild(ta); }
+      }
+
+      function renderPosturalGrid() {
+        $('knucklingGrid').innerHTML = LIMBS4.map((k) => {
+          const val = state.knuckling[k];
+          return `
+            <div class="limb-item">
+              <span class="limb-lbl">${LIMB_NAME[k]}</span>
+              <div class="seg-mini">
+                <button type="button" class="${val === 'NA' ? 'on-na' : ''}" data-plimb="${k}" data-pval="NA">미평가</button>
+                <button type="button" class="${val === 'N' ? 'on-norm' : ''}" data-plimb="${k}" data-pval="N">정상</button>
+                <button type="button" class="${val === 'D' ? 'on-warn' : ''}" data-plimb="${k}" data-pval="D">지연</button>
+                <button type="button" class="${val === 'A' ? 'on-danger' : ''}" data-plimb="${k}" data-pval="A">소실</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderReflexGrid(containerId, fieldKey, keys) {
+        $(containerId).innerHTML = keys.map((k) => {
+          const val = state[fieldKey][k];
+          return `
+            <div class="limb-item">
+              <span class="limb-lbl">${LIMB_NAME[k]}</span>
+              <div class="seg-mini">
+                <button type="button" class="${val === 'NA' ? 'on-na' : ''}" data-rfield="${fieldKey}" data-rlimb="${k}" data-rval="NA">미평가</button>
+                <button type="button" class="${val === '0' ? 'on-danger' : ''}" data-rfield="${fieldKey}" data-rlimb="${k}" data-rval="0">0</button>
+                <button type="button" class="${val === '1' ? 'on-norm' : ''}" data-rfield="${fieldKey}" data-rlimb="${k}" data-rval="1">1</button>
+                <button type="button" class="${val === '2' ? 'on-warn' : ''}" data-rfield="${fieldKey}" data-rlimb="${k}" data-rval="2">2</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function computeLocalization() {
+        const forePostAbn = ['LF', 'RF'].some((k) => state.knuckling[k] === 'D' || state.knuckling[k] === 'A');
+        const hindPostAbn = ['LH', 'RH'].some((k) => state.knuckling[k] === 'D' || state.knuckling[k] === 'A');
+
+        const foreLmn = ['LF', 'RF'].some((k) => state.flexor[k] === '0');
+        const foreUmn = ['LF', 'RF'].some((k) => state.flexor[k] === '2');
+
+        const hindLmn = ['L', 'R'].some((k) => state.patellar[k] === '0') || ['LH', 'RH'].some((k) => state.flexor[k] === '0') || state.analLow || state.bladder === 'lmn';
+        const hindUmn = ['L', 'R'].some((k) => state.patellar[k] === '2') || ['LH', 'RH'].some((k) => state.flexor[k] === '2') || state.crossedExtensor || state.bladder === 'umn';
+
+        const matched = new Set();
+        if (state.schiff || state.ctStatus === 'cutoff') matched.add('T3L3');
+
+        if (forePostAbn || foreLmn || foreUmn) {
+          if (foreLmn) matched.add('C6T2');
+          else matched.add('C1C5');
+        } else if (hindPostAbn || hindLmn || hindUmn) {
+          if (hindLmn) matched.add('L4S3');
+          if (hindUmn || (!hindLmn && hindPostAbn)) matched.add('T3L3');
+        }
+
+        if (!matched.size) {
+          if (state.spinalPain.includes('경추(C)')) matched.add('C1C5');
+          if (state.spinalPain.includes('흉요추(T-L)')) matched.add('T3L3');
+          if (state.spinalPain.includes('요천추(L-S)')) matched.add('L4S3');
+        }
+
+        return Array.from(matched);
+      }
+
+      function formatLimbSummary(obj, labelMap) {
+        const evaluated = Object.entries(obj).filter(([, v]) => v && v !== 'NA');
+        if (!evaluated.length) return '';
+        const allNorm = evaluated.every(([, v]) => v === 'N' || v === '1');
+        if (allNorm && evaluated.length === Object.keys(obj).length) return '전 사지 정상';
+        return evaluated.map(([k, v]) => `${k}:${labelMap[v]}`).join(', ');
+      }
+
+      function updateAll() {
+        $('chartNo').value = state.chartNo;
+        $('patientName').value = state.patientName;
+
+        document.querySelectorAll('[data-species]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.species === state.species);
+        });
+
+        renderPosturalGrid();
+        renderReflexGrid('patellarGrid', 'patellar', ['L', 'R']);
+        renderReflexGrid('flexorGrid', 'flexor', LIMBS4);
+
+        // Hopping
+        document.querySelectorAll('[data-hop]').forEach((b) => {
+          const v = b.dataset.hop;
+          b.className = 'chip';
+          if (state.hopping === v) {
+            b.classList.add(v === 'NA' ? 'on-na' : v === 'N' ? 'active-success' : 'active-warn');
+          }
+        });
+
+        // Cutaneous Trunci
+        document.querySelectorAll('[data-ct]').forEach((b) => {
+          const v = b.dataset.ct;
+          b.className = 'chip';
+          if (state.ctStatus === v) {
+            b.classList.add(v === 'NA' ? 'on-na' : v === 'normal' ? 'active-success' : 'active-warn');
+          }
+        });
+        $('ctCutoffWrap').classList.toggle('hidden', state.ctStatus !== 'cutoff');
+        $('ctLevel').value = state.ctLevel;
+
+        // Spinal pain & special signs
+        document.querySelectorAll('[data-spain]').forEach((b) => {
+          const v = b.dataset.spain;
+          b.className = 'chip';
+          if (state.spinalPain.includes(v)) {
+            b.classList.add(v === 'NA' ? 'on-na' : v === '없음' ? 'active-success' : 'active-warn');
+          }
+        });
+        $('analLowBtn').classList.toggle('active-warn', state.analLow);
+        $('crossedBtn').classList.toggle('active-danger', state.crossedExtensor);
+        $('schiffBtn').classList.toggle('active-danger', state.schiff);
+
+        // Auto Localization Strip
+        const matched = computeLocalization();
+        const strip = $('locStrip');
+        if (matched.length) {
+          strip.className = 'loc-strip';
+          strip.innerHTML = `<span>📍 자동 국소화: ${matched.map((k) => LOC_INFO[k]).join(' / ')}</span>`;
+        } else {
+          strip.className = 'loc-strip empty';
+          strip.innerHTML = '<span>📍 자동 국소화: 검사 항목 선택 시 의심 척수 분절이 표시됩니다</span>';
+        }
+
+        // IVDD Grade
+        document.querySelectorAll('[data-grade]').forEach((b) => {
+          const g = b.dataset.grade;
+          b.className = 'grade-pill';
+          if (state.grade === g) {
+            if (g === 'NA') b.classList.add('on-na');
+            else if (g === '5') b.classList.add('active-danger');
+            else if (g === '3' || g === '4') b.classList.add('active-warn');
+            else b.classList.add('active');
+          }
+        });
+        $('gradeDesc').textContent = GRADE_DESC[state.grade] || GRADE_DESC.NA;
+
+        // DPP
+        document.querySelectorAll('[data-dpp]').forEach((b) => {
+          const v = b.dataset.dpp;
+          b.className = 'chip';
+          if (state.dpp === v) {
+            b.classList.add(v === 'NA' ? 'on-na' : v === 'pos' ? 'active-success' : 'active-danger');
+          }
+        });
+
+        const mWarn = $('dppMismatchWarn');
+        if (state.grade === '4' && state.dpp === 'neg') {
+          mWarn.classList.remove('hidden');
+          mWarn.textContent = '⚠ 심부통각 소실(−)은 Grade 5에 해당합니다. 등급을 확인하세요.';
+        } else if (state.grade === '5' && state.dpp === 'pos') {
+          mWarn.classList.remove('hidden');
+          mWarn.textContent = '⚠ 심부통각 양성(+)은 Grade 4에 해당합니다. 등급을 확인하세요.';
+        } else {
+          mWarn.classList.add('hidden');
+        }
+
+        // Bladder
+        document.querySelectorAll('[data-bladder]').forEach((b) => {
+          const v = b.dataset.bladder;
+          b.className = 'chip';
+          if (state.bladder === v) {
+            b.classList.add(v === 'NA' ? 'on-na' : v === 'normal' ? 'active-success' : 'active-warn');
+          }
+        });
+
+        // EMR
+        const emrText = buildEmr(matched);
+        $('emrPreview').textContent = emrText;
+
+        // Bottom Bar
+        const locStr = matched.map((k) => LOC_SHORT[k]).join(' / ');
+        const headline = state.grade !== 'NA'
+          ? `IVDD Grade ${state.grade}`
+          : (locStr ? `${locStr} 의심` : '신경계 FAST 대기');
+        $('bottomHeadline').textContent = headline;
+
+        const locPill = $('bottomLocPill');
+        if (locStr && state.grade !== 'NA') {
+          locPill.textContent = `${locStr} 의심`;
+          locPill.className = 'result-pill';
+        } else {
+          locPill.className = 'result-pill hidden';
+        }
+
+        const dppPill = $('bottomDppPill');
+        if (state.dpp === 'pos') {
+          dppPill.textContent = 'DPP (+)';
+          dppPill.className = 'result-pill';
+        } else if (state.dpp === 'neg') {
+          dppPill.textContent = 'DPP (−) 초응급';
+          dppPill.className = 'result-pill danger';
+        } else {
+          dppPill.className = 'result-pill hidden';
+        }
+
+        const subParts = [];
+        const painClean = state.spinalPain.filter((x) => x !== 'NA');
+        if (painClean.length) subParts.push(`압통: ${painClean.join(',')}`);
+        if (state.bladder === 'umn') subParts.push('UMN 방광');
+        if (state.bladder === 'lmn') subParts.push('LMN 방광');
+        if (state.schiff) subParts.push('Schiff-Sherrington(+)');
+        $('bottomSub').textContent = subParts.length ? subParts.join(' · ') : '항목 선택 시 의심 분절과 EMR 텍스트가 정리됩니다';
+
+        lastSummary = { headline, locStr, emrText };
+      }
+
+      function buildEmr(matched) {
+        const pt = [];
+        if (state.chartNo.trim()) pt.push(`#${state.chartNo.trim()}`);
+        if (state.patientName.trim()) pt.push(state.patientName.trim());
+        pt.push(state.species);
+
+        const lines = [`[Neuro FAST] (${pt.join(' / ')})`];
+
+        // Postural
+        const kn = formatLimbSummary(state.knuckling, POSTURAL_LABEL);
+        const pParts = [];
+        if (kn) pParts.push(`Knuckling(${kn})`);
+        if (state.hopping !== 'NA') pParts.push(`Hopping(${state.hopping === 'N' ? '정상' : '이상'})`);
+        if (pParts.length) lines.push(`- Postural: ${pParts.join(' / ')}`);
+
+        // Reflex & CT
+        const rParts = [];
+        const pat = formatLimbSummary(state.patellar, REFLEX_LABEL);
+        const flx = formatLimbSummary(state.flexor, REFLEX_LABEL);
+        if (pat) rParts.push(`Patellar(${pat})`);
+        if (flx) rParts.push(`Flexor(${flx})`);
+        if (state.ctStatus !== 'NA') {
+          const ctTxt = state.ctStatus === 'normal'
+            ? '정상'
+            : state.ctStatus === 'absent'
+              ? '소실'
+              : `Cut-off(${state.ctLevel || '미지정'})`;
+          rParts.push(`CT: ${ctTxt}`);
+        }
+        if (state.analLow) rParts.push('항문반사 저하');
+        if (state.crossedExtensor) rParts.push('교차신전(+)');
+        if (state.schiff) rParts.push('Schiff-Sherrington(+)');
+        if (rParts.length) lines.push(`- Reflex: ${rParts.join(' / ')}`);
+
+        // Pain & Loc
+        const painClean = state.spinalPain.filter((x) => x !== 'NA');
+        const plParts = [];
+        if (painClean.length) plParts.push(`척추 압통(${painClean.join(', ')})`);
+        if (matched.length) plParts.push(`${matched.map((k) => LOC_SHORT[k]).join(', ')} 의심`);
+        if (plParts.length) lines.push(`- Pain/Loc: ${plParts.join(' → ')}`);
+
+        // Summary
+        const sParts = [];
+        if (state.grade !== 'NA') sParts.push(`IVDD Grade ${state.grade}`);
+        if (state.dpp !== 'NA') sParts.push(state.dpp === 'pos' ? 'DPP (+)' : 'DPP (−)');
+        if (state.bladder !== 'NA') {
+          const bMap = { normal: '방광 정상', umn: 'UMN 방광', lmn: 'LMN 방광' };
+          sParts.push(bMap[state.bladder]);
+        }
+        if (sParts.length) lines.push(`=> ${sParts.join(' | ')}`);
+
+        return lines.length > 1 ? lines.join('\n') : '검사 항목을 체크하면 EMR 기록이 자동 생성됩니다.';
+      }
+
+      // ==================== RECORDS ====================
+      function loadRecords() {
+        try {
+          const raw = localStorage.getItem(BLAB_CONFIG.storageKey);
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr : [];
+        } catch { return []; }
+      }
+
+      function saveRecords(arr) {
+        localStorage.setItem(BLAB_CONFIG.storageKey, JSON.stringify(arr));
+        $('recordCount').textContent = arr.length;
+      }
+
+      function renderRecords() {
+        const q = $('recordSearch').value.trim().toLowerCase();
+        const records = loadRecords();
+        $('recordCount').textContent = records.length;
+        const filtered = q ? records.filter((r) => `${r.chartNo || ''} ${r.patientName || ''}`.toLowerCase().includes(q)) : records;
+        const wrap = $('recordsList');
+        if (!filtered.length) {
+          wrap.innerHTML = `<div class="empty-state">${q ? '검색 결과가 없습니다.' : '저장된 신경계 검사 기록이 없습니다.'}</div>`;
+          return;
+        }
+        wrap.innerHTML = filtered.map((r) => {
+          const t = [r.chartNo ? `#${r.chartNo}` : '', r.patientName || ''].filter(Boolean).join(' · ') || '이름 없음';
+          return `
+            <div class="record-card">
+              <div class="record-name">${escapeHtml(t)} <span style="font-size:12px;color:var(--text-muted);">(${escapeHtml(r.species || '개')})</span></div>
+              <div class="record-meta">${escapeHtml(r.savedAt)}</div>
+              <div class="record-summary">${escapeHtml(r.headline)}${r.locStr ? ' · ' + escapeHtml(r.locStr) : ''}</div>
+              <div class="record-actions">
+                <button type="button" class="btn soft" data-rec-load="${escapeHtml(r.id)}">불러오기</button>
+                <button type="button" class="btn primary" data-rec-copy="${escapeHtml(r.id)}">EMR 복사</button>
+                <button type="button" class="btn danger-outline" data-rec-del="${escapeHtml(r.id)}">삭제</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // ==================== EVENTS ====================
+      function switchTab(tab) {
+        const isExam = tab === 'exam';
+        $('tabExamBtn').classList.toggle('active', isExam);
+        $('tabRecordsBtn').classList.toggle('active', !isExam);
+        $('examView').classList.toggle('hidden', !isExam);
+        $('recordsView').classList.toggle('hidden', isExam);
+        $('bottomBar').classList.toggle('hidden', !isExam);
+        if (!isExam) renderRecords();
+      }
+
+      $('tabExamBtn').addEventListener('click', () => switchTab('exam'));
+      $('tabRecordsBtn').addEventListener('click', () => switchTab('records'));
+
+      $('chartNo').addEventListener('input', (e) => { state.chartNo = e.target.value; updateAll(); });
+      $('patientName').addEventListener('input', (e) => { state.patientName = e.target.value; updateAll(); });
+
+      document.querySelectorAll('[data-species]').forEach((b) => {
+        b.addEventListener('click', () => { state.species = b.dataset.species; updateAll(); });
+      });
+
+      $('knucklingGrid').addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (!b || !b.dataset.plimb) return;
+        state.knuckling[b.dataset.plimb] = b.dataset.pval;
+        updateAll();
+      });
+
+      document.querySelectorAll('[data-hop]').forEach((b) => {
+        b.addEventListener('click', () => { state.hopping = b.dataset.hop; updateAll(); });
+      });
+
+      $('fillPosturalNorm').addEventListener('click', () => {
+        LIMBS4.forEach((k) => { state.knuckling[k] = 'N'; });
+        state.hopping = 'N';
+        updateAll();
+        showToast('자세반응 전체 정상으로 설정했습니다');
+      });
+
+      ['patellarGrid', 'flexorGrid'].forEach((gid) => {
+        $(gid).addEventListener('click', (e) => {
+          const b = e.target.closest('button');
+          if (!b || !b.dataset.rfield) return;
+          state[b.dataset.rfield][b.dataset.rlimb] = b.dataset.rval;
+          updateAll();
+        });
+      });
+
+      $('fillReflexNorm').addEventListener('click', () => {
+        state.patellar = { L: '1', R: '1' };
+        state.flexor = { LF: '1', RF: '1', LH: '1', RH: '1' };
+        updateAll();
+        showToast('핵심 반사 전체 정상(1)으로 설정했습니다');
+      });
+
+      document.querySelectorAll('[data-ct]').forEach((b) => {
+        b.addEventListener('click', () => {
+          state.ctStatus = b.dataset.ct;
+          if (state.ctStatus !== 'cutoff') state.ctLevel = '';
+          updateAll();
+        });
+      });
+      $('ctLevel').addEventListener('change', (e) => { state.ctLevel = e.target.value; updateAll(); });
+
+      $('spinalPainChips').addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (!b || !b.dataset.spain) return;
+        const v = b.dataset.spain;
+        if (v === 'NA' || v === '없음') {
+          state.spinalPain = [v];
+        } else {
+          state.spinalPain = state.spinalPain.filter((x) => x !== 'NA' && x !== '없음');
+          const idx = state.spinalPain.indexOf(v);
+          if (idx >= 0) state.spinalPain.splice(idx, 1);
+          else state.spinalPain.push(v);
+          if (!state.spinalPain.length) state.spinalPain = ['NA'];
+        }
+        updateAll();
+      });
+
+      $('analLowBtn').addEventListener('click', () => { state.analLow = !state.analLow; updateAll(); });
+      $('crossedBtn').addEventListener('click', () => { state.crossedExtensor = !state.crossedExtensor; updateAll(); });
+      $('schiffBtn').addEventListener('click', () => { state.schiff = !state.schiff; updateAll(); });
+
+      $('gradeRow').addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (!b || !b.dataset.grade) return;
+        state.grade = b.dataset.grade;
+        if (state.grade === '4' && state.dpp === 'NA') state.dpp = 'pos';
+        if (state.grade === '5' && state.dpp === 'NA') state.dpp = 'neg';
+        updateAll();
+      });
+
+      document.querySelectorAll('[data-dpp]').forEach((b) => {
+        b.addEventListener('click', () => { state.dpp = b.dataset.dpp; updateAll(); });
+      });
+
+      document.querySelectorAll('[data-bladder]').forEach((b) => {
+        b.addEventListener('click', () => { state.bladder = b.dataset.bladder; updateAll(); });
+      });
+
+      $('resetBtn').addEventListener('click', () => {
+        if (!confirm('현재 신경계 검사 입력을 모두 초기화할까요?')) return;
+        state = makeDefaultState();
+        updateAll();
+        showToast('초기화되었습니다');
+      });
+
+      $('saveBtn').addEventListener('click', () => {
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        const savedAt = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+        const rec = {
+          id: 'nfast_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+          savedAt,
+          species: state.species,
+          chartNo: state.chartNo.trim(),
+          patientName: state.patientName.trim(),
+          headline: lastSummary ? lastSummary.headline : '신경계 FAST',
+          locStr: lastSummary ? lastSummary.locStr : '',
+          emrText: lastSummary ? lastSummary.emrText : '',
+          snapshot: JSON.parse(JSON.stringify(state))
+        };
+        const records = loadRecords();
+        records.unshift(rec);
+        saveRecords(records);
+        showToast('기록이 저장되었습니다');
+      });
+
+      $('copyBtn').addEventListener('click', () => {
+        if (!lastSummary || !lastSummary.emrText) return;
+        copyText(lastSummary.emrText).then(() => showToast('EMR 텍스트가 복사되었습니다'));
+      });
+
+      $('recordSearch').addEventListener('input', renderRecords);
+      $('clearRecordsBtn').addEventListener('click', () => {
+        if (!loadRecords().length) return;
+        if (!confirm('저장된 모든 기록을 삭제할까요?')) return;
+        saveRecords([]);
+        renderRecords();
+        showToast('모든 기록을 삭제했습니다');
+      });
+
+      $('recordsList').addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        const records = loadRecords();
+        if (b.dataset.recLoad) {
+          const rec = records.find((r) => r.id === b.dataset.recLoad);
+          if (rec && rec.snapshot) {
+            state = Object.assign(makeDefaultState(), JSON.parse(JSON.stringify(rec.snapshot)));
+            switchTab('exam');
+            updateAll();
+            showToast('기록을 불러왔습니다');
+          }
+        } else if (b.dataset.recCopy) {
+          const rec = records.find((r) => r.id === b.dataset.recCopy);
+          if (rec && rec.emrText) copyText(rec.emrText).then(() => showToast('EMR 텍스트를 복사했습니다'));
+        } else if (b.dataset.recDel) {
+          if (!confirm('이 기록을 삭제할까요?')) return;
+          saveRecords(records.filter((r) => r.id !== b.dataset.recDel));
+          renderRecords();
+          showToast('삭제되었습니다');
+        }
+      });
+
+      saveRecords(loadRecords());
+      updateAll();
+    })();
+  </script>
+</body>
+</html>
