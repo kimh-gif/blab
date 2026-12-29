@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>급성 통증 평가 (Pain) · B-Lab</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e5e8eb;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #64748b;
+      --primary: #1b64da;
+      --primary-dark: #1551b5;
+      --primary-soft: #eef4ff;
+      --primary-border: #c7dcff;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --success-border: #a7f3d0;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --warn-border: #fde68a;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      font-size: 14.5px;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    body {
+      padding-bottom: calc(134px + env(safe-area-inset-bottom));
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px 16px 10px;
+    }
+
+    body.in-iframe .title-row { display: none; }
+    body.in-iframe .topbar-inner { padding: 8px 14px; }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .home-link {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      white-space: nowrap;
+    }
+
+    .subtabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .subtab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .subtab-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Container & Cards */
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px 14px 24px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 11px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* Form Inputs */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="search"] {
+      width: 100%;
+      height: 38px;
+      padding: 0 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(27, 100, 218, 0.12);
+    }
+
+    /* Scale Mode Switcher */
+    .scale-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .scale-btn {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 11px 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .scale-btn strong {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .scale-btn span {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .scale-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .scale-btn.active strong {
+      color: var(--primary-dark);
+    }
+
+    /* Chips */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .chip {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-sub);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .chip.on-na {
+      background: #e2e8f0;
+      border-color: #94a3b8;
+      color: #334155;
+    }
+
+    .chip.active-success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    .chip.active-warn {
+      background: var(--warn);
+      border-color: var(--warn);
+      color: #fff;
+    }
+
+    .chip.active-danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+
+    /* Info Strip */
+    .info-note {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 11px;
+      margin-bottom: 11px;
+      line-height: 1.45;
+    }
+
+    .info-note.warn {
+      background: var(--warn-soft);
+      border-color: var(--warn-border);
+      color: #92400e;
+    }
+
+    /* Non-ambulatory Checkbox */
+    .check-strip {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-bottom: 11px;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .check-strip input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      margin: 0;
+      flex-shrink: 0;
+    }
+
+    /* CSU-CAPPS Level Cards */
+    .level-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .level-btn {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      border-radius: 11px;
+      padding: 10px 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: all 0.14s;
+    }
+
+    .level-num {
+      font-size: 12px;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--text-sub);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .level-btn strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .level-btn span {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .level-btn.on-na {
+      border-color: #94a3b8;
+      background: #f1f5f9;
+    }
+    .level-btn.on-na .level-num {
+      background: #64748b;
+      border-color: #64748b;
+      color: #fff;
+    }
+
+    .level-btn.active-success {
+      border-color: var(--success);
+      background: var(--success-soft);
+    }
+    .level-btn.active-success .level-num {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    .level-btn.active-warn {
+      border-color: var(--warn);
+      background: var(--warn-soft);
+    }
+    .level-btn.active-warn .level-num {
+      background: var(--warn);
+      border-color: var(--warn);
+      color: #fff;
+    }
+
+    .level-btn.active-danger {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+    .level-btn.active-danger .level-num {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+
+    /* Item Blocks */
+    .item-block {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 11px;
+      margin-bottom: 10px;
+    }
+
+    .item-block:last-child { margin-bottom: 0; }
+    .item-block.disabled {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .item-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .fgs-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1.5px solid var(--primary-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .fgs-icon svg {
+      width: 34px;
+      height: 34px;
+      display: block;
+    }
+
+    .item-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .item-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .sub-q {
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .sub-q:first-of-type {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: none;
+    }
+
+    .sub-q-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+
+    /* EMR Preview */
+    .emr-pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px;
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0;
+    }
+
+    /* Persistent Bottom Bar */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 60;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(12px);
+      border-top: 2.5px solid var(--primary);
+      box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.08);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    }
+
+    .bottom-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .result-main {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .result-score {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--primary-dark);
+      letter-spacing: -0.02em;
+    }
+
+    .result-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .result-pill.ok {
+      background: var(--success-soft);
+      color: var(--success);
+      border-color: var(--success-border);
+    }
+
+    .result-pill.alert {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+
+    .result-pill.warn {
+      background: var(--warn-soft);
+      color: #92400e;
+      border-color: var(--warn-border);
+    }
+
+    .result-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 0.75fr 1fr 1.25fr;
+      gap: 7px;
+    }
+
+    .btn {
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn.soft { background: var(--primary-soft); border-color: var(--primary-border); color: var(--primary-dark); }
+    .btn.danger-outline { color: var(--danger); border-color: var(--danger-border); }
+
+    /* Records */
+    .records-toolbar { display: flex; gap: 8px; margin-bottom: 12px; }
+    .record-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+    }
+    .record-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+    .record-name { font-size: 15px; font-weight: 800; }
+    .record-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid var(--primary-border);
+    }
+    .record-meta { font-size: 12px; color: var(--text-muted); margin-bottom: 7px; }
+    .record-summary {
+      font-size: 13px;
+      font-weight: 800;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      margin-bottom: 9px;
+    }
+    .record-actions { display: grid; grid-template-columns: 1fr 1fr 0.7fr; gap: 6px; }
+    .record-actions .btn { height: 35px; font-size: 12.5px; }
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: #0f172a;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 100;
+      white-space: nowrap;
+    }
+    body.in-iframe .toast { top: 62px; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .hidden { display: none !important; }
+
+    @media (min-width: 600px) {
+      .bottom-inner { flex-direction: row; align-items: center; justify-content: space-between; }
+      .btn-row { width: 310px; flex-shrink: 0; }
+      body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="title-row">
+        <div class="brand">
+          <span class="brand-title">🩹 급성 통증 평가</span>
+          <span class="brand-badge">Pain Score</span>
+        </div>
+        <a class="home-link" id="homeLink" href="B-Lab.html">← B-Lab</a>
+      </div>
+      <div class="subtabs">
+        <button class="subtab-btn active" id="tabEvalBtn" type="button">통증 평가</button>
+        <button class="subtab-btn" id="tabRecordsBtn" type="button">📁 저장기록 (<span id="recordCount">0</span>)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== EVAL VIEW ==================== -->
+    <section id="evalView">
+      <!-- Patient Info & Species -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🐾 환자 정보</div>
+          <div class="chip-row">
+            <button type="button" class="chip active" data-species="dog">🐶 강아지</button>
+            <button type="button" class="chip" data-species="cat">🐱 고양이</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="chartNo">차트번호</label>
+            <input type="text" id="chartNo" placeholder="예: 12345" />
+          </div>
+          <div class="field">
+            <label for="patientName">환자이름</label>
+            <input type="text" id="patientName" placeholder="예: 보리" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Independent Scale Tabs (Fast vs Precise) -->
+      <div class="scale-switch" id="dogScaleTabs">
+        <button type="button" class="scale-btn active" data-dog-scale="csu">
+          <strong>⚡ CSU-CAPPS (빠른 평가)</strong>
+          <span>0~4점 직관 단계 · ≥2점 진통 권장</span>
+        </button>
+        <button type="button" class="scale-btn" data-dog-scale="cmps_sf">
+          <strong>📋 CMPS-SF (정밀 · 글래스고)</strong>
+          <span>24점(비보행 20점) · ≥6점(5점) 진통</span>
+        </button>
+      </div>
+
+      <div class="scale-switch hidden" id="catScaleTabs">
+        <button type="button" class="scale-btn active" data-cat-scale="fgs">
+          <strong>⚡ FGS (30초 빠른 표정)</strong>
+          <span>만지지 않고 10점 · ≥4점(40%) 진통</span>
+        </button>
+        <button type="button" class="scale-btn" data-cat-scale="cmps_f">
+          <strong>📋 CMPS-F (촉진 포함 정밀)</strong>
+          <span>글래스고 20점 · ≥5점 진통 처치</span>
+        </button>
+      </div>
+
+      <!-- ==================== DOG 1: CSU-CAPPS ==================== -->
+      <div class="card scale-panel" id="panel-csu">
+        <div class="card-header">
+          <div class="card-title"><span class="step-badge">CSU</span>콜로라도 주립대 강아지 급성 통증 척도 (0~4점)</div>
+        </div>
+        <div class="info-note">
+          ※ 잠든 환자는 통증 점수를 매기지 않고 <strong>수면 중(미평가)</strong>으로 둔 뒤 깬 후 재평가하세요. 보통 <strong>2점 이상</strong>부터 적극적 진통 관리가 권장됩니다.
+        </div>
+        <div class="level-list" id="csuList"></div>
+      </div>
+
+      <!-- ==================== DOG 2: CMPS-SF ==================== -->
+      <div class="card scale-panel hidden" id="panel-cmps_sf">
+        <div class="card-header">
+          <div class="card-title"><span class="step-badge">SF</span>CMPS-SF (글래스고 강아지 단축형)</div>
+        </div>
+        <label class="check-strip">
+          <input type="checkbox" id="sfNonAmb" />
+          <span>보행 불가능 (B. 걷기 항목 생략 → 20점 만점 / 5점 이상 진통)</span>
+        </label>
+
+        <!-- A -->
+        <div class="item-block">
+          <div class="item-title" style="margin-bottom:8px;">A. 케이지 내 관찰</div>
+          <div class="sub-q">
+            <div class="sub-q-label">① 발성 (0~3점)</div>
+            <div class="chip-row" id="sf-vocal"></div>
+          </div>
+          <div class="sub-q">
+            <div class="sub-q-label">② 상처 부위 관심 (0~4점)</div>
+            <div class="chip-row" id="sf-attention"></div>
+          </div>
+        </div>
+
+        <!-- B -->
+        <div class="item-block" id="sf-walk-block">
+          <div class="item-title" style="margin-bottom:6px;">B. 걷게 했을 때 (기립 및 보행 · 0~4점)</div>
+          <div class="chip-row" id="sf-walk"></div>
+        </div>
+
+        <!-- C -->
+        <div class="item-block">
+          <div class="item-title" style="margin-bottom:6px;">C. 촉진 반응 (상처 주변 5cm 압박 · 0~5점)</div>
+          <div class="chip-row" id="sf-palp"></div>
+        </div>
+
+        <!-- D -->
+        <div class="item-block">
+          <div class="item-title" style="margin-bottom:8px;">D. 전반적 태도</div>
+          <div class="sub-q">
+            <div class="sub-q-label">① 자세 (0~4점)</div>
+            <div class="chip-row" id="sf-posture"></div>
+          </div>
+          <div class="sub-q">
+            <div class="sub-q-label">② 태도 (0~4점)</div>
+            <div class="chip-row" id="sf-demeanor"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== CAT 1: FGS ==================== -->
+      <div class="card scale-panel hidden" id="panel-fgs">
+        <div class="card-header">
+          <div class="card-title"><span class="step-badge">FGS</span>고양이 표정 통증 척도 (Feline Grimace Scale)</div>
+        </div>
+        <div class="info-note">
+          ※ 만지지 않고 <strong>약 30초간 얼굴만 관찰</strong> (수면·식사·그루밍 중 제외). 보기 어려운 항목은 <strong>미평가</strong>로 두면 평가된 항목 비율(≥40%)로 자동 판정됩니다.
+        </div>
+
+        <!-- 1. Ear -->
+        <div class="item-block">
+          <div class="item-head">
+            <div class="fgs-icon" title="귀 위치">
+              <svg viewBox="0 0 40 40" fill="none" stroke="#1b64da" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="20" cy="24" r="10"/>
+                <path d="M12 18 L10 8 L17 15" fill="#eef4ff"/>
+                <path d="M28 18 L30 8 L23 15" fill="#eef4ff"/>
+              </svg>
+            </div>
+            <div>
+              <div class="item-title">1. 귀 위치 (Ear position)</div>
+              <div class="item-sub">앞을 향함(0) · 약간 벌어짐(1) · 납작·바깥쪽(2)</div>
+            </div>
+          </div>
+          <div class="chip-row" id="fgs-ear"></div>
+        </div>
+
+        <!-- 2. Eye -->
+        <div class="item-block">
+          <div class="item-head">
+            <div class="fgs-icon" title="눈 뜸 정도">
+              <svg viewBox="0 0 40 40" fill="none" stroke="#1b64da" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 20 Q20 9 34 20 Q20 31 6 20 Z" fill="#eef4ff"/>
+                <ellipse cx="20" cy="20" rx="2.5" ry="6" fill="#1b64da"/>
+              </svg>
+            </div>
+            <div>
+              <div class="item-title">2. 눈 뜸 정도 (Orbital tightening)</div>
+              <div class="item-sub">크게 뜸(0) · 반쯤 감음(1) · 가늘게 찡그림(2)</div>
+            </div>
+          </div>
+          <div class="chip-row" id="fgs-eye"></div>
+        </div>
+
+        <!-- 3. Muzzle -->
+        <div class="item-block">
+          <div class="item-head">
+            <div class="fgs-icon" title="주둥이 긴장도">
+              <svg viewBox="0 0 40 40" fill="none" stroke="#1b64da" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="17,15 23,15 20,19" fill="#1b64da"/>
+                <path d="M20 19 C20 25 14 27 11 24"/>
+                <path d="M20 19 C20 25 26 27 29 24"/>
+              </svg>
+            </div>
+            <div>
+              <div class="item-title">3. 주둥이 긴장도 (Muzzle tension)</div>
+              <div class="item-sub">둥글게 이완(0) · 약한 긴장(1) · 타원형 강긴장(2)</div>
+            </div>
+          </div>
+          <div class="chip-row" id="fgs-muzzle"></div>
+        </div>
+
+        <!-- 4. Whiskers -->
+        <div class="item-block">
+          <div class="item-head">
+            <div class="fgs-icon" title="수염 변화">
+              <svg viewBox="0 0 40 40" fill="none" stroke="#1b64da" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="20" cy="20" r="3" fill="#1b64da"/>
+                <path d="M15 18 Q9 16 6 19"/>
+                <path d="M15 22 Q9 23 6 27"/>
+                <path d="M25 18 Q31 16 34 19"/>
+                <path d="M25 22 Q31 23 34 27"/>
+              </svg>
+            </div>
+            <div>
+              <div class="item-title">4. 수염 변화 (Whiskers change)</div>
+              <div class="item-sub">느슨한 곡선(0) · 약간 펴짐(1) · 곧게 앞쪽(2)</div>
+            </div>
+          </div>
+          <div class="chip-row" id="fgs-whiskers"></div>
+        </div>
+
+        <!-- 5. Head -->
+        <div class="item-block">
+          <div class="item-head">
+            <div class="fgs-icon" title="머리 위치">
+              <svg viewBox="0 0 40 40" fill="none" stroke="#1b64da" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="6" y1="24" x2="34" y2="24" stroke="#94a3b8" stroke-dasharray="3 2"/>
+                <circle cx="20" cy="15" r="6" fill="#eef4ff"/>
+                <path d="M20 21 L20 29" stroke="#1b64da"/>
+              </svg>
+            </div>
+            <div>
+              <div class="item-title">5. 머리 위치 (Head position)</div>
+              <div class="item-sub">어깨선 위(0) · 나란함(1) · 어깨선 아래(2)</div>
+            </div>
+          </div>
+          <div class="chip-row" id="fgs-head"></div>
+        </div>
+      </div>
+
+      <!-- ==================== CAT 2: CMPS-F ==================== -->
+      <div class="card scale-panel hidden" id="panel-cmps_f">
+        <div class="card-header">
+          <div class="card-title"><span class="step-badge">F</span>CMPS-F (글래스고 고양이 정밀 · 20점)</div>
+        </div>
+        <div class="info-note warn">
+          ※ 마취·진정 회복 직후에는 점수가 왜곡될 수 있으므로, <strong>발관 후 최소 2시간 경과</strong>하여 의식이 완전히 돌아온 뒤 평가하세요. (<strong>5점 이상</strong> 진통 처치)
+        </div>
+
+        <div class="item-block">
+          <div class="item-title" style="margin-bottom:8px;">1. 관찰 (울음 · 자세)</div>
+          <div class="sub-q">
+            <div class="sub-q-label">① 울음 (0~1점)</div>
+            <div class="chip-row" id="cf-vocal"></div>
+          </div>
+          <div class="sub-q">
+            <div class="sub-q-label">② 자세 (0~4점)</div>
+            <div class="chip-row" id="cf-posture"></div>
+          </div>
+        </div>
+
+        <div class="item-block">
+          <div class="item-title" style="margin-bottom:8px;">2. 상처 관심 &amp; 표정</div>
+          <div class="sub-q">
+            <div class="sub-q-label">① 상처 관심 (0~1점)</div>
+            <div class="chip-row" id="cf-attention"></div>
+          </div>
+          <div class="sub-q">
+            <div class="sub-q-label">② 표정 — 귀 (0~2점)</div>
+            <div class="chip-row" id="cf-ear"></div>
+          </div>
+          <div class="sub-q">
+            <div class="sub-q-label">③ 표정 — 주둥이 (0~2점)</div>
+            <div class="chip-row" id="cf-muzzle"></div>
+          </div>
+        </div>
+
+        <div class="item-block">
+          <div class="item-title" style="margin-bottom:8px;">3. 상호작용 &amp; 촉진</div>
+          <div class="sub-q">
+            <div class="sub-q-label">① 쓰다듬기 반응 (0~2점)</div>
+            <div class="chip-row" id="cf-stroke"></div>
+          </div>
+          <div class="sub-q">
+            <div class="sub-q-label">② 상처 부위 촉진 (0~4점)</div>
+            <div class="chip-row" id="cf-palp"></div>
+          </div>
+        </div>
+
+        <div class="item-block">
+          <div class="item-title" style="margin-bottom:6px;">4. 전반적 인상 (0~4점)</div>
+          <div class="chip-row" id="cf-impression"></div>
+        </div>
+      </div>
+
+      <!-- EMR Preview -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📋 EMR 차트 미리보기</div>
+        </div>
+        <pre class="emr-pre" id="emrPreview"></pre>
+      </div>
+    </section>
+
+    <!-- ==================== SAVED RECORDS VIEW ==================== -->
+    <section id="recordsView" class="hidden">
+      <div class="records-toolbar">
+        <input type="search" id="recordSearch" placeholder="차트번호 또는 환자이름 검색..." />
+        <button type="button" class="btn danger-outline" id="clearRecordsBtn" style="padding:0 12px;flex-shrink:0;">전체 삭제</button>
+      </div>
+      <div id="recordsList"></div>
+    </section>
+  </main>
+
+  <!-- ==================== PERSISTENT BOTTOM BAR ==================== -->
+  <div class="bottom-bar" id="bottomBar">
+    <div class="bottom-inner">
+      <div>
+        <div class="result-main">
+          <span class="result-score" id="bottomScore">--</span>
+          <span class="result-pill ok hidden" id="bottomPill"></span>
+        </div>
+        <div class="result-sub" id="bottomSub">항목을 선택하면 통증 점수와 진통 기준이 표시됩니다</div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn" id="resetBtn">초기화</button>
+        <button type="button" class="btn soft" id="saveBtn">💾 저장</button>
+        <button type="button" class="btn primary" id="copyBtn">📋 EMR 복사</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const BLAB_CONFIG = {
+      homeUrl: 'B-Lab.html',
+      homeLabel: '← B-Lab',
+      storageKey: 'blab_pain_records_v1'
+    };
+
+    (() => {
+      // ==================== SCALE DEFINITIONS ====================
+      const CSU_OPTIONS = [
+        { v: 'NA', badge: '미평가', title: '수면 중 / 미평가', desc: '잠든 환자는 점수를 매기지 않고 깬 뒤 재평가' },
+        { v: 0, badge: '0점', title: '편안함 (통증 없음)', desc: '정상 행동, 촉진 시 반응 없음' },
+        { v: 1, badge: '1점', title: '경도 통증', desc: '약간 차분하거나 활동 감소, 상처 부위 살짝 핥거나 돌아봄' },
+        { v: 2, badge: '2점', title: '중등도 통증 (진통 권장)', desc: '안절부절못함, 귀 젖힘, 상처 촉진 시 움찔·끙끙거림' },
+        { v: 3, badge: '3점', title: '중증 통증', desc: '웅크리고 움직이기 싫어함, 하악질/으르렁, 눈 찡그림·떨림' },
+        { v: 4, badge: '4점', title: '극심한 통증', desc: '비명, 극도의 공격성/무기력, 만지려는 것 자체를 거부' }
+      ];
+
+      const SF_OPTS = {
+        vocal: ['0 조용함', '1 낑낑/앓음', '2 신음', '3 비명'],
+        attention: ['0 무시함', '1 쳐다봄', '2 핥음', '3 문지름', '4 씹음/묾'],
+        walk: ['0 정상', '1 절뚝거림', '2 느림/주저', '3 뻣뻣함', '4 움직임 거부'],
+        palp: ['0 무반응', '1 뒤돌아봄', '2 움찔거림', '3 낑낑거림', '4 으르렁', '5 묾/도망'],
+        posture: ['0 편안함', '1 불안정', '2 안절부절', '3 웅크림/긴장', '4 경직'],
+        demeanor: ['0 행복·만족', '1 조용함', '2 무관심', '3 신경질·불안', '4 우울·무반응']
+      };
+
+      const FGS_OPTS = {
+        ear: [{ v: 'NA', t: '미평가' }, { v: 0, t: '0 앞을 향함' }, { v: 1, t: '1 약간 벌어짐' }, { v: 2, t: '2 납작·바깥쪽' }],
+        eye: [{ v: 'NA', t: '미평가' }, { v: 0, t: '0 크게 뜸' }, { v: 1, t: '1 반쯤 감음' }, { v: 2, t: '2 가늘게 찡그림' }],
+        muzzle: [{ v: 'NA', t: '미평가' }, { v: 0, t: '0 둥글게 이완' }, { v: 1, t: '1 약한 긴장' }, { v: 2, t: '2 타원형 강긴장' }],
+        whiskers: [{ v: 'NA', t: '미평가' }, { v: 0, t: '0 느슨한 곡선' }, { v: 1, t: '1 약간 펴짐' }, { v: 2, t: '2 곧게 앞향함' }],
+        head: [{ v: 'NA', t: '미평가' }, { v: 0, t: '0 어깨선 위' }, { v: 1, t: '1 나란함' }, { v: 2, t: '2 어깨선 아래' }]
+      };
+
+      const CF_OPTS = {
+        vocal: ['0 조용·골골송', '1 울부짖음·신음'],
+        posture: ['0 편안함', '1 입술 핥기', '2 숨음·안절부절', '3 웅크림', '4 경직·등 굽음'],
+        attention: ['0 무시함', '1 신경 씀'],
+        ear: ['0 앞을 향함', '1 약간 벌어짐', '2 납작·바깥쪽'],
+        muzzle: ['0 둥글게 이완', '1 약한 긴장', '2 강하게 긴장'],
+        stroke: ['0 반응함', '1 무반응', '2 공격성'],
+        palp: ['0 무반응', '1 귀 눕힘·꼬리 흔듦', '2 하악질·울음', '3 으르렁', '4 물기·할퀴기'],
+        impression: ['0 만족', '1 조용함', '2 불안·두려움', '3 둔함', '4 우울·예민']
+      };
+
+      function makeDefaultState() {
+        return {
+          species: 'dog',      // 'dog' | 'cat'
+          dogScale: 'csu',     // 'csu' | 'cmps_sf'
+          catScale: 'fgs',     // 'fgs' | 'cmps_f'
+          chartNo: '',
+          patientName: '',
+          csu: 'NA',
+          sfNonAmb: false,
+          sf: { vocal: 0, attention: 0, walk: 0, palp: 0, posture: 0, demeanor: 0 },
+          fgs: { ear: 0, eye: 0, muzzle: 0, whiskers: 0, head: 0 },
+          cf: { vocal: 0, posture: 0, attention: 0, ear: 0, muzzle: 0, stroke: 0, palp: 0, impression: 0 }
+        };
+      }
+
+      let state = makeDefaultState();
+      let lastResult = null;
+      let toastTimer = null;
+
+      const $ = (id) => document.getElementById(id);
+
+      const homeLinkEl = $('homeLink');
+      if (homeLinkEl) {
+        homeLinkEl.href = BLAB_CONFIG.homeUrl;
+        homeLinkEl.textContent = BLAB_CONFIG.homeLabel;
+        homeLinkEl.target = '_top';
+      }
+      try {
+        if (window.self !== window.top) document.body.classList.add('in-iframe');
+      } catch (e) {
+        document.body.classList.add('in-iframe');
+      }
+
+      function escapeHtml(s) {
+        return String(s ?? '')
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2100);
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+        }
+        return Promise.resolve(fallbackCopy(text));
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try { document.execCommand('copy'); } finally { document.body.removeChild(ta); }
+      }
+
+      function getActiveScale() {
+        return state.species === 'dog' ? state.dogScale : state.catScale;
+      }
+
+      // ==================== RENDER CONTROLS ====================
+      function renderCsu() {
+        $('csuList').innerHTML = CSU_OPTIONS.map((o) => {
+          let cls = 'level-btn';
+          if (state.csu === o.v) {
+            if (o.v === 'NA') cls += ' on-na';
+            else if (o.v <= 1) cls += ' active-success';
+            else if (o.v === 2) cls += ' active-warn';
+            else cls += ' active-danger';
+          }
+          return `
+            <button type="button" class="${cls}" data-csu="${o.v}">
+              <span class="level-num">${o.badge}</span>
+              <div><strong>${o.title}</strong><span>${o.desc}</span></div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderChipGroup(containerId, items, activeVal, groupKey, dataAttr) {
+        $(containerId).innerHTML = items.map((label, idx) => {
+          const isAct = activeVal === idx;
+          let cls = 'chip';
+          if (isAct) cls += idx === 0 ? ' active-success' : ' active';
+          return `<button type="button" class="${cls}" data-${dataAttr}="${groupKey}" data-val="${idx}">${label}</button>`;
+        }).join('');
+      }
+
+      function renderFgsGroup(containerId, key) {
+        const activeVal = state.fgs[key];
+        $(containerId).innerHTML = FGS_OPTS[key].map((o) => {
+          let cls = 'chip';
+          if (activeVal === o.v) {
+            if (o.v === 'NA') cls += ' on-na';
+            else if (o.v === 0) cls += ' active-success';
+            else if (o.v === 1) cls += ' active-warn';
+            else cls += ' active-danger';
+          }
+          return `<button type="button" class="${cls}" data-fgs="${key}" data-val="${o.v}">${o.t}</button>`;
+        }).join('');
+      }
+
+      function updateAll() {
+        $('chartNo').value = state.chartNo;
+        $('patientName').value = state.patientName;
+        $('sfNonAmb').checked = state.sfNonAmb;
+
+        // Species buttons & tabs
+        document.querySelectorAll('[data-species]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.species === state.species);
+        });
+        $('dogScaleTabs').classList.toggle('hidden', state.species !== 'dog');
+        $('catScaleTabs').classList.toggle('hidden', state.species !== 'cat');
+
+        document.querySelectorAll('[data-dog-scale]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.dogScale === state.dogScale);
+        });
+        document.querySelectorAll('[data-cat-scale]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.catScale === state.catScale);
+        });
+
+        // Show only active scale panel
+        const scale = getActiveScale();
+        document.querySelectorAll('.scale-panel').forEach((p) => p.classList.add('hidden'));
+        $(`panel-${scale}`).classList.remove('hidden');
+
+        // Render active scale controls
+        renderCsu();
+
+        Object.keys(SF_OPTS).forEach((k) => {
+          renderChipGroup(`sf-${k}`, SF_OPTS[k], state.sf[k], k, 'sf');
+        });
+        $('sf-walk-block').classList.toggle('disabled', state.sfNonAmb);
+
+        Object.keys(FGS_OPTS).forEach((k) => renderFgsGroup(`fgs-${k}`, k));
+
+        Object.keys(CF_OPTS).forEach((k) => {
+          renderChipGroup(`cf-${k}`, CF_OPTS[k], state.cf[k], k, 'cf');
+        });
+
+        // Calculate score & EMR
+        const pt = [];
+        if (state.chartNo.trim()) pt.push(`#${state.chartNo.trim()}`);
+        if (state.patientName.trim()) pt.push(state.patientName.trim());
+        pt.push(state.species === 'dog' ? '개' : '고양이');
+        const ptStr = pt.join(' / ');
+
+        let scoreText = '--';
+        let pillText = '';
+        let pillClass = 'result-pill ok hidden';
+        let subText = '';
+        let emrText = '';
+        let scaleLabel = '';
+
+        if (scale === 'csu') {
+          scaleLabel = 'CSU-CAPPS';
+          if (state.csu === 'NA') {
+            scoreText = 'CSU-CAPPS 미평가';
+            pillText = '수면 중 / 미평가';
+            pillClass = 'result-pill warn';
+            subText = '깬 뒤 재평가하세요';
+            emrText = `[Pain Score - CSU-CAPPS] (${ptStr})\n=> 수면 중 / 미평가 (각성 후 재평가 예정)`;
+          } else {
+            const v = Number(state.csu);
+            const item = CSU_OPTIONS.find((x) => x.v === v);
+            const needTx = v >= 2;
+            scoreText = `CSU-CAPPS ${v} / 4점`;
+            pillText = needTx ? '⚠ 진통 관리 권장 (≥2점)' : '경도/정상 (<2점)';
+            pillClass = needTx ? 'result-pill alert' : 'result-pill ok';
+            subText = item ? item.title : '';
+            emrText = `[Pain Score - CSU-CAPPS] (${ptStr})\n=> ${v} / 4점 (${item.title}${needTx ? ' · 적극적 진통 관리 권장' : ''})`;
+          }
+        } else if (scale === 'cmps_sf') {
+          scaleLabel = 'CMPS-SF';
+          const s = state.sf;
+          const maxScore = state.sfNonAmb ? 20 : 24;
+          const cutoff = state.sfNonAmb ? 5 : 6;
+          const total = s.vocal + s.attention + (state.sfNonAmb ? 0 : s.walk) + s.palp + s.posture + s.demeanor;
+          const needTx = total >= cutoff;
+
+          scoreText = `CMPS-SF ${total} / ${maxScore}점`;
+          pillText = needTx ? `⚠ 진통 처치 필요 (≥${cutoff}점)` : `기준 미만 (<${cutoff}점)`;
+          pillClass = needTx ? 'result-pill alert' : 'result-pill ok';
+          subText = state.sfNonAmb ? '비보행 기준 (20점 만점)' : '보행 포함 기준 (24점 만점)';
+
+          emrText = [
+            `[Pain Score - CMPS-SF${state.sfNonAmb ? ' (비보행)' : ''}] (${ptStr})`,
+            `- A.관찰: 발성(${s.vocal}) · 상처관심(${s.attention})`,
+            `- B.보행: ${state.sfNonAmb ? '생략(보행 불가)' : SF_OPTS.walk[s.walk]}`,
+            `- C.촉진: ${SF_OPTS.palp[s.palp]}`,
+            `- D.태도: 자세(${s.posture}) · 태도(${s.demeanor})`,
+            `=> 총점: ${total} / ${maxScore}점 (${needTx ? `진통 처치 필요 · Cut-off ≥${cutoff}` : `기준 미만 · Cut-off ≥${cutoff}`})`
+          ].join('\n');
+        } else if (scale === 'fgs') {
+          scaleLabel = 'FGS';
+          const keys = ['ear', 'eye', 'muzzle', 'whiskers', 'head'];
+          const names = { ear: '귀', eye: '눈', muzzle: '주둥이', whiskers: '수염', head: '머리' };
+          let sum = 0;
+          let maxPossible = 0;
+          const parts = [];
+          keys.forEach((k) => {
+            const val = state.fgs[k];
+            if (val === 'NA') {
+              parts.push(`${names[k]}(미평가)`);
+            } else {
+              sum += Number(val);
+              maxPossible += 2;
+              parts.push(`${names[k]}(${val})`);
+            }
+          });
+
+          if (maxPossible === 0) {
+            scoreText = 'FGS 미평가';
+            pillText = '평가 항목 없음';
+            pillClass = 'result-pill warn';
+            subText = '최소 1개 이상 항목을 평가하세요';
+            emrText = `[Pain Score - FGS] (${ptStr})\n- 전 항목 미평가`;
+          } else {
+            const ratio = sum / maxPossible;
+            const pct = Math.round(ratio * 100);
+            const needTx = ratio > 0.39; // 4/10 (0.40) 이상
+            scoreText = `FGS ${sum} / ${maxPossible}점`;
+            pillText = needTx ? `⚠ 진통 처치 필요 (${pct}%)` : `기준 미만 (${pct}%)`;
+            pillClass = needTx ? 'result-pill alert' : 'result-pill ok';
+            subText = maxPossible < 10 ? `미평가 제외 비율 판정 (≥40% 진통)` : 'Cut-off ≥ 4 / 10점';
+
+            emrText = [
+              `[Pain Score - FGS] (${ptStr})`,
+              `- ${parts.join(' · ')}`,
+              `=> 총점: ${sum} / ${maxPossible}점 (${pct}% · ${needTx ? '진통 처치 필요' : '기준 미만'})`
+            ].join('\n');
+          }
+        } else if (scale === 'cmps_f') {
+          scaleLabel = 'CMPS-F';
+          const c = state.cf;
+          const total = c.vocal + c.posture + c.attention + c.ear + c.muzzle + c.stroke + c.palp + c.impression;
+          const needTx = total >= 5;
+
+          scoreText = `CMPS-F ${total} / 20점`;
+          pillText = needTx ? '⚠ 진통 처치 필요 (≥5점)' : '기준 미만 (<5점)';
+          pillClass = needTx ? 'result-pill alert' : 'result-pill ok';
+          subText = 'Cut-off ≥ 5 / 20점';
+
+          emrText = [
+            `[Pain Score - CMPS-F] (${ptStr})`,
+            `- 관찰: 울음(${c.vocal}) · 자세(${c.posture})`,
+            `- 상처/표정: 관심(${c.attention}) · 귀(${c.ear}) · 주둥이(${c.muzzle})`,
+            `- 촉진: 쓰다듬기(${c.stroke}) · 상처촉진(${c.palp})`,
+            `- 전반적 인상: ${CF_OPTS.impression[c.impression]}`,
+            `=> 총점: ${total} / 20점 (${needTx ? '진통 처치 필요 · Cut-off ≥5' : '기준 미만 · Cut-off ≥5'})`
+          ].join('\n');
+        }
+
+        $('emrPreview').textContent = emrText;
+        $('bottomScore').textContent = scoreText;
+        $('bottomPill').textContent = pillText;
+        $('bottomPill').className = pillClass;
+        $('bottomSub').textContent = subText;
+
+        lastResult = { scaleLabel, scoreText, pillText, emrText };
+      }
+
+      // ==================== RECORDS ====================
+      function loadRecords() {
+        try {
+          const raw = localStorage.getItem(BLAB_CONFIG.storageKey);
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr : [];
+        } catch { return []; }
+      }
+
+      function saveRecords(arr) {
+        localStorage.setItem(BLAB_CONFIG.storageKey, JSON.stringify(arr));
+        $('recordCount').textContent = arr.length;
+      }
+
+      function renderRecords() {
+        const q = $('recordSearch').value.trim().toLowerCase();
+        const records = loadRecords();
+        $('recordCount').textContent = records.length;
+        const filtered = q ? records.filter((r) => `${r.chartNo || ''} ${r.patientName || ''}`.toLowerCase().includes(q)) : records;
+        const wrap = $('recordsList');
+        if (!filtered.length) {
+          wrap.innerHTML = `<div class="empty-state">${q ? '검색 결과가 없습니다.' : '저장된 통증 평가 기록이 없습니다.'}</div>`;
+          return;
+        }
+        wrap.innerHTML = filtered.map((r) => {
+          const t = [r.chartNo ? `#${r.chartNo}` : '', r.patientName || ''].filter(Boolean).join(' · ') || '이름 없음';
+          return `
+            <div class="record-card">
+              <div class="record-top">
+                <div class="record-name">${escapeHtml(t)} <span style="font-size:12px;color:var(--text-muted);">(${r.species === 'cat' ? '고양이' : '개'})</span></div>
+                <span class="record-badge">${escapeHtml(r.scaleLabel)}</span>
+              </div>
+              <div class="record-meta">${escapeHtml(r.savedAt)}</div>
+              <div class="record-summary">${escapeHtml(r.scoreText)} · ${escapeHtml(r.pillText)}</div>
+              <div class="record-actions">
+                <button type="button" class="btn soft" data-rec-load="${escapeHtml(r.id)}">불러오기</button>
+                <button type="button" class="btn primary" data-rec-copy="${escapeHtml(r.id)}">EMR 복사</button>
+                <button type="button" class="btn danger-outline" data-rec-del="${escapeHtml(r.id)}">삭제</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // ==================== EVENTS ====================
+      function switchTab(tab) {
+        const isEval = tab === 'eval';
+        $('tabEvalBtn').classList.toggle('active', isEval);
+        $('tabRecordsBtn').classList.toggle('active', !isEval);
+        $('evalView').classList.toggle('hidden', !isEval);
+        $('recordsView').classList.toggle('hidden', isEval);
+        $('bottomBar').classList.toggle('hidden', !isEval);
+        if (!isEval) renderRecords();
+      }
+
+      $('tabEvalBtn').addEventListener('click', () => switchTab('eval'));
+      $('tabRecordsBtn').addEventListener('click', () => switchTab('records'));
+
+      $('chartNo').addEventListener('input', (e) => { state.chartNo = e.target.value; updateAll(); });
+      $('patientName').addEventListener('input', (e) => { state.patientName = e.target.value; updateAll(); });
+
+      document.querySelectorAll('[data-species]').forEach((b) => {
+        b.addEventListener('click', () => { state.species = b.dataset.species; updateAll(); });
+      });
+
+      document.querySelectorAll('[data-dog-scale]').forEach((b) => {
+        b.addEventListener('click', () => { state.dogScale = b.dataset.dogScale; updateAll(); });
+      });
+
+      document.querySelectorAll('[data-cat-scale]').forEach((b) => {
+        b.addEventListener('click', () => { state.catScale = b.dataset.catScale; updateAll(); });
+      });
+
+      $('csuList').addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (!b || b.dataset.csu === undefined) return;
+        state.csu = b.dataset.csu === 'NA' ? 'NA' : Number(b.dataset.csu);
+        updateAll();
+      });
+
+      $('sfNonAmb').addEventListener('change', (e) => {
+        state.sfNonAmb = e.target.checked;
+        updateAll();
+      });
+
+      $('panel-cmps_sf').addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (!b || !b.dataset.sf) return;
+        state.sf[b.dataset.sf] = Number(b.dataset.val);
+        updateAll();
+      });
+
+      $('panel-fgs').addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (!b || !b.dataset.fgs) return;
+        state.fgs[b.dataset.fgs] = b.dataset.val === 'NA' ? 'NA' : Number(b.dataset.val);
+        updateAll();
+      });
+
+      $('panel-cmps_f').addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (!b || !b.dataset.cf) return;
+        state.cf[b.dataset.cf] = Number(b.dataset.val);
+        updateAll();
+      });
+
+      $('resetBtn').addEventListener('click', () => {
+        if (!confirm('현재 통증 평가 입력을 초기화할까요?')) return;
+        const keepSpecies = state.species;
+        const keepDogScale = state.dogScale;
+        const keepCatScale = state.catScale;
+        state = makeDefaultState();
+        state.species = keepSpecies;
+        state.dogScale = keepDogScale;
+        state.catScale = keepCatScale;
+        updateAll();
+        showToast('초기화되었습니다');
+      });
+
+      $('saveBtn').addEventListener('click', () => {
+        if (!lastResult) return;
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        const savedAt = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+        const rec = {
+          id: 'pain_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+          savedAt,
+          species: state.species,
+          chartNo: state.chartNo.trim(),
+          patientName: state.patientName.trim(),
+          scaleLabel: lastResult.scaleLabel,
+          scoreText: lastResult.scoreText,
+          pillText: lastResult.pillText,
+          emrText: lastResult.emrText,
+          snapshot: JSON.parse(JSON.stringify(state))
+        };
+        const records = loadRecords();
+        records.unshift(rec);
+        saveRecords(records);
+        showToast('기록이 저장되었습니다');
+      });
+
+      $('copyBtn').addEventListener('click', () => {
+        if (!lastResult || !lastResult.emrText) return;
+        copyText(lastResult.emrText).then(() => showToast('EMR 텍스트가 복사되었습니다'));
+      });
+
+      $('recordSearch').addEventListener('input', renderRecords);
+      $('clearRecordsBtn').addEventListener('click', () => {
+        if (!loadRecords().length) return;
+        if (!confirm('저장된 모든 기록을 삭제할까요?')) return;
+        saveRecords([]);
+        renderRecords();
+        showToast('모든 기록을 삭제했습니다');
+      });
+
+      $('recordsList').addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        const records = loadRecords();
+        if (b.dataset.recLoad) {
+          const rec = records.find((r) => r.id === b.dataset.recLoad);
+          if (rec && rec.snapshot) {
+            state = Object.assign(makeDefaultState(), JSON.parse(JSON.stringify(rec.snapshot)));
+            switchTab('eval');
+            updateAll();
+            showToast('기록을 불러왔습니다');
+          }
+        } else if (b.dataset.recCopy) {
+          const rec = records.find((r) => r.id === b.dataset.recCopy);
+          if (rec && rec.emrText) copyText(rec.emrText).then(() => showToast('EMR 텍스트를 복사했습니다'));
+        } else if (b.dataset.recDel) {
+          if (!confirm('이 기록을 삭제할까요?')) return;
+          saveRecords(records.filter((r) => r.id !== b.dataset.recDel));
+          renderRecords();
+          showToast('삭제되었습니다');
+        }
+      });
+
+      saveRecords(loadRecords());
+      updateAll();
+    })();
+  </script>
+</body>
+</html>
